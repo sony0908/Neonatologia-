@@ -676,3 +676,37 @@ canvas {
     font-size: 11.5px;
   }
 }
+
+/* Modal Instructivo Oficial */
+.protocol-card {
+  max-width: 640px;
+}
+
+.protocol-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.proto-box {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.proto-box h3 {
+  font-size: 14px;
+  color: var(--sage);
+  margin-bottom: 6px;
+}
+
+.proto-box ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.8px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}

@@ -70,10 +70,30 @@ const btnReplayNight = document.getElementById('btn-replay-night');
 
 const btnJoySide = document.getElementById('btn-joy-side');
 const mobileJoyPad = document.getElementById('mobile-joy-pad');
+const btnProtocol = document.getElementById('btn-protocol');
+const protocolOverlay = document.getElementById('protocol-overlay');
+const btnProtocolClose = document.getElementById('btn-protocol-close');
+const btnProtocolOk = document.getElementById('btn-protocol-ok');
 const btnPaper = document.getElementById('btn-paper');
 const btnLight = document.getElementById('btn-light');
 const btnMute = document.getElementById('btn-mute');
 const btnLock = document.getElementById('btn-lock');
+
+function openProtocolModal() {
+  controller.setModalLocked(true);
+  protocolOverlay.classList.remove('hidden');
+}
+
+function closeProtocolModal() {
+  protocolOverlay.classList.add('hidden');
+  if (shift.active && !shift.completed && !activeAction) {
+    controller.setModalLocked(false);
+  }
+}
+
+btnProtocol.addEventListener('click', openProtocolModal);
+btnProtocolClose.addEventListener('click', closeProtocolModal);
+btnProtocolOk.addEventListener('click', closeProtocolModal);
 
 const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 let joyMode = isTouchDevice ? 'right' : 'right'; // 'right' | 'left' | 'off'

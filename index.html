@@ -49,6 +49,7 @@
   <!-- Barra inferior rápida -->
   <nav id="quick-bar" class="hidden" aria-label="Herramientas visuales y controles">
     <button id="btn-joy-side" class="icon-btn" title="Cambiar lado del joystick móvil (Mano derecha / izquierda)">🕹 Der</button>
+    <button id="btn-protocol" class="icon-btn" title="Abrir Instructivo Oficial TENS de Neonatología">📖 Protocolo</button>
     <button id="btn-paper" class="icon-btn" title="Filtro papel acuarela (P)">🎨 Papel</button>
     <button id="btn-light" class="icon-btn" title="Alternar luz Día / Noche (L)">☀/🌙 Luz</button>
     <button id="btn-mute" class="icon-btn" title="Silenciar audio (M)">🔊 Audio</button>
@@ -131,6 +132,67 @@
       <div class="action-footer" style="justify-content:center; margin-top: 18px;">
         <button id="btn-replay-day" class="primary-btn" type="button">Jugar Turno de Día</button>
         <button id="btn-replay-night" class="secondary-btn" type="button">Probar Turno de Noche</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Instructivo Oficial TENS Neonatología -->
+  <div id="protocol-overlay" class="modal-backdrop hidden">
+    <div class="modal-card protocol-card" role="dialog" aria-modal="true">
+      <div class="action-head">
+        <div>
+          <div class="action-sub">Referencia Clínica · Unidad de Neonatología</div>
+          <h2>📖 Instructivo Oficial TENS y Anexo MINSAL</h2>
+        </div>
+        <button id="btn-protocol-close" class="close-x" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="protocol-sections">
+        <section class="proto-box">
+          <h3>2. Checklist de Equipos y Bolsa de Emergencia</h3>
+          <ul>
+            <li><strong>O2 y flujómetro de 15 L</strong>, silicona de O2, niple y bolsa de emergencia (UCI-UTI-BAS).</li>
+            <li><strong>Ambú y mascarilla neonatal</strong> del tamaño adecuado, conectado al flujómetro de 15 L.</li>
+            <li><strong>Set de aspiración</strong>: frasco, bolsa, sonda, regulador de vacío, vasito y <em>silicona de aspiración cerrada dentro de la bolsa</em> mientras no se use.</li>
+            <li><strong>Fonendoscopio</strong> disponible en la unidad.</li>
+          </ul>
+        </section>
+        <section class="proto-box">
+          <h3>3. Preparación 10:00 h (Medicamentos y Jeringas)</h3>
+          <ul>
+            <li><strong>Medicamentos:</strong> Vitamina D, ACD y fármacos indicados.</li>
+            <li><strong>Gastrostomía (GTT):</strong> 1 bajada, 1 jeringa de 60 ml y 1 jeringa de 10 ml con agua destilada.</li>
+            <li><strong>Bolos:</strong> 1 jeringa de 10 ml y 4 jeringas vacías de 20 ml + agua bidestilada rotulada.</li>
+          </ul>
+        </section>
+        <section class="proto-box">
+          <h3>4–6. Atención 09:00, Muda y Rotulación</h3>
+          <ul>
+            <li><strong>Signos vitales:</strong> FC, FR, SpO2, T° + <strong>Presión Arterial</strong> (1 vez por turno, 09:00 h).</li>
+            <li><strong>Aseo:</strong> ocular con SF 0,9%; cordón umbilical con alcohol 70% (dejar fuera del pañal).</li>
+            <li><strong>Muda:</strong> área limpia y sucia; pliegue inguinal derecho → izquierdo y genitales <em>de adelante hacia atrás</em> sin repasar la misma tórula.</li>
+            <li><strong>Rotulación obligatoria con fecha de apertura:</strong> agua bidestilada de muda, alcohol 70%, vaso humidificador de nariceras y todo frasco abierto en cubículo.</li>
+          </ul>
+        </section>
+        <section class="proto-box">
+          <h3>7. Anexo Alimentación (Oral / SNG / Bolo / GTT)</h3>
+          <ul>
+            <li><strong>Chupete / Mamadera:</strong> respetar ritmo succión-deglución-respiración sin forzar; registrar lo <em>efectivamente ingerido</em>.</li>
+            <li><strong>SNG / Bolo:</strong> verificar marca externa y fijación (<strong>nunca</strong> confirmar por auscultación de aire ni manipular profundidad); caída lenta por gravedad sin empujar émbolo.</li>
+            <li><strong>Gastrostomía (GTT) con bomba:</strong> revisar estoma, purgar/cebar extensión sin aire, programar velocidad/tiempo y al terminar <strong>lavar GTT con 1 ml de agua destilada</strong> + limpiar bajada.</li>
+            <li><strong>Seguridad común:</strong> no mezclar medicamentos con leche; suspender y avisar ante tos, ahogo, desaturación o bradicardia.</li>
+          </ul>
+        </section>
+        <section class="proto-box">
+          <h3>12–16. Atención 12:00 y Cierre de Turno</h3>
+          <ul>
+            <li><strong>Obligatorio a las 12:00:</strong> cambio de sábanas de todos los pacientes y control de peso.</li>
+            <li><strong>Programación semanal:</strong> recambio de incubadora cada 7 días; talla los domingos; baño en tina jueves y domingos.</li>
+            <li><strong>Alrededor de las 11:00–13:00:</strong> revisar indicaciones médicas nuevas y actualizar la hoja de entrega para el personal entrante.</li>
+          </ul>
+        </section>
+      </div>
+      <div class="action-footer" style="margin-top:14px;">
+        <button id="btn-protocol-ok" class="primary-btn" type="button">Volver a la sala</button>
       </div>
     </div>
   </div>

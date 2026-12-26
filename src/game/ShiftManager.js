@@ -12,24 +12,24 @@ export function createInitialDuties(shiftMode = 'day') {
   const meal = isNight ? 'Colación nocturna' : 'Desayunar';
 
   return [
-    { id: 'handover', num: 1, title: 'Recibir entrega de turno', done: false, unlocked: true, progress: 0, total: 1 },
-    { id: 'ambu_check', num: 2, title: 'Revisar bolsa de reanimación (cupo por cupo)', done: false, unlocked: false, progress: 0, total: 4 },
-    { id: 'prep_meds_10', num: 3, title: `Preparar medicamentos ${h10} y aguas bidestiladas`, done: false, unlocked: false, progress: 0, total: 1 },
-    { id: 'care_09', num: 4, title: `Atender pacientes ${h9} (SV, muda, sensor, posición)`, done: false, unlocked: false, progress: 0, total: 4 },
-    { id: 'feed_09', num: 5, title: `Alimentar bebés ${h9} (chupete / bolo / gastro)`, done: false, unlocked: false, progress: 0, total: 4 },
-    { id: 'chart_09', num: 6, title: `Registrar controles ${h9} en ficha`, done: false, unlocked: false, progress: 0, total: 1 },
-    { id: 'event_cry', num: 7, title: 'Consolar a bebés que lloren', done: false, unlocked: false, progress: 0, total: 1, dynamic: true },
-    { id: 'clean_gastro', num: 8, title: 'Limpiar bajada de leche al terminar gastro', done: false, unlocked: false, progress: 0, total: 1 },
-    { id: 'event_desat', num: 9, title: 'Atender desaturación de bebés', done: false, unlocked: false, progress: 0, total: 1, dynamic: true },
+    { id: 'handover', num: 1, title: 'Recibir entrega de turno (08:00)', done: false, unlocked: true, progress: 0, total: 1 },
+    { id: 'ambu_check', num: 2, title: 'Checklist equipos y bolsa de emergencia (Ambú + aspiración)', done: false, unlocked: false, progress: 0, total: 4 },
+    { id: 'prep_meds_10', num: 3, title: `Preparar Vit. D, ACD, meds ${h10} y aguas bidestiladas`, done: false, unlocked: false, progress: 0, total: 1 },
+    { id: 'care_09', num: 4, title: `Atención ${h9} (SV + PA, muda, cordón, rotulación, sensor)`, done: false, unlocked: false, progress: 0, total: 4 },
+    { id: 'feed_09', num: 5, title: `Alimentar bebés ${h9} (chupete / bolo SNG / GTT bomba)`, done: false, unlocked: false, progress: 0, total: 4 },
+    { id: 'chart_09', num: 6, title: `Registrar controles ${h9}, PA y tolerancia en ficha`, done: false, unlocked: false, progress: 0, total: 1 },
+    { id: 'event_cry', num: 7, title: 'Consolar a bebés que lloren (vigilancia continua)', done: false, unlocked: false, progress: 0, total: 1, dynamic: true },
+    { id: 'clean_gastro', num: 8, title: 'Lavar GTT (1 ml) y limpiar bajada de leche', done: false, unlocked: false, progress: 0, total: 1 },
+    { id: 'event_desat', num: 9, title: 'Responder alarma de monitor / desaturación', done: false, unlocked: false, progress: 0, total: 1, dynamic: true },
     { id: 'breakfast', num: 10, title: meal, done: false, unlocked: false, progress: 0, total: 1 },
-    { id: 'assist_exams', num: 11, title: 'Asistir en toma de exámenes previo a atención', done: false, unlocked: false, progress: 0, total: 1 },
+    { id: 'assist_exams', num: 11, title: 'Apoyar en toma de exámenes previo a atención', done: false, unlocked: false, progress: 0, total: 1 },
     { id: 'prep_supplies_12', num: 12, title: `Preparar insumos ${h12} (sábanas, pesa, shampoo, tinas)`, done: false, unlocked: false, progress: 0, total: 1 },
-    { id: 'care_12', num: 13, title: `Atención de bebés ${h12}`, done: false, unlocked: false, progress: 0, total: 4 },
-    { id: 'feed_1230', num: 14, title: `Alimentación de bebés ${h1230}`, done: false, unlocked: false, progress: 0, total: 4 },
-    { id: 'parent_edu', num: 15, title: 'Entregar educación a padres presentes', done: false, unlocked: false, progress: 0, total: 1 },
-    { id: 'chart_12', num: 16, title: `Registrar controles ${h12} en ficha`, done: false, unlocked: false, progress: 0, total: 1 },
-    { id: 'event_vomit', num: 17, title: 'Cambiar sábanas si bebé vomita post-alimentación', done: false, unlocked: false, progress: 0, total: 1, dynamic: true },
-    { id: 'review_orders', num: 18, title: 'Revisar indicaciones nuevas del día', done: false, unlocked: false, progress: 0, total: 1 },
+    { id: 'care_12', num: 13, title: `Segunda atención ${h12} (peso, cambio sábanas, SV, aseo)`, done: false, unlocked: false, progress: 0, total: 4 },
+    { id: 'feed_1230', num: 14, title: `Alimentación ${h1230} (chupete / bolo / GTT)`, done: false, unlocked: false, progress: 0, total: 4 },
+    { id: 'parent_edu', num: 15, title: 'Entregar educación a padres y familiares presentes', done: false, unlocked: false, progress: 0, total: 1 },
+    { id: 'chart_12', num: 16, title: `Registrar controles ${h12} y peso en ficha`, done: false, unlocked: false, progress: 0, total: 1 },
+    { id: 'event_vomit', num: 17, title: 'Cambiar sábanas ante vómito post-alimentación', done: false, unlocked: false, progress: 0, total: 1, dynamic: true },
+    { id: 'review_orders', num: 18, title: 'Revisar indicaciones médicas y actualizar entrega', done: false, unlocked: false, progress: 0, total: 1 },
   ];
 }
 
@@ -207,20 +207,20 @@ export class ShiftManager {
       const d = this.getDuty('handover');
       if (!d.done) {
         return {
-          title: '1. Recibir Entrega de Turno',
-          subtitle: 'Estación de Enfermería · Colega TENS saliente',
+          title: '1. Recepción de Turno — 08:00 horas',
+          subtitle: 'Estación de Enfermería · Personal saliente',
           description:
-            'Tu colega te entrega los 4 cupos de la Unidad de Neonatología:\n' +
-            '• Cupo 1 (Mateo, 32 sem): Incubadora · Alimentación por Gastroclisis.\n' +
-            '• Cupo 2 (Sofía, 35 sem): Incubadora · Alimentación en Bolo + agua bidestilada (vigilar SpO2).\n' +
-            '• Cupo 3 (Lucas, 37 sem): Cuna · Alimentación con Chupete · Padres vienen a visita.\n' +
-            '• Cupo 4 (Emilia, 34 sem): Incubadora · Bolo · Tiene toma de exámenes antes de la atención de las 12:00.',
+            'Recibes la hoja de entrega de los 4 cupos de la Unidad de Neonatología:\n' +
+            '• Cupo 1 (Mateo, 32 sem · Isolette 8000): Gastrostomía (GTT) continua por bomba de jeringa.\n' +
+            '• Cupo 2 (Sofía, 35 sem · Caleo): SNG por bolo intermitente (vigilar SpO2 y marca externa de SNG).\n' +
+            '• Cupo 3 (Lucas, 37 sem · Cuna): Alimentación oral con chupete · Padres vienen a visita.\n' +
+            '• Cupo 4 (Emilia, 34 sem · Isolette 8000): SNG por bolo · Apoyo en toma de exámenes previo a atención 12:00.',
           checklist: [
-            'Confirmar identificación de los 4 recién nacidos',
-            'Revisar novedades clínicas y pendientes de enfermería',
-            'Recibir llaves de clínica y hojas de control',
+            'Revisar identificación, diagnóstico, alimentación, medicamentos y oxigenoterapia',
+            'Revisar cuidados especiales y observaciones relevantes del turno saliente',
+            'Tomar la hoja de entrega como guía para organizar las actividades del turno',
           ],
-          actionLabel: 'Recibir turno y comenzar ronda',
+          actionLabel: 'Recibir turno y comenzar checklist',
           onComplete: () => this._completeHandover(),
         };
       }
@@ -232,17 +232,18 @@ export class ShiftManager {
       const d = this.getDuty('prep_meds_10');
       if (d.unlocked && !d.done) {
         return {
-          title: '3. Preparar Medicamentos 10:00 y Aguas Bidestiladas',
-          subtitle: 'Clínica de Enfermería · Área limpia',
+          title: '3. Preparar Medicamentos 10:00 y Alimentación',
+          subtitle: 'Clínica de Enfermería · Instructivo Oficial',
           description:
-            'Prepara la bandeja de medicamentos horarios y las jeringas con agua bidestilada tibia para permeabilizar sondas de alimentación bolo y gastro.',
+            'Prepara los medicamentos horarios y el set exacto de jeringas y agua bidestilada según la vía de cada recién nacido:',
           checklist: [
-            'Higienizar manos y superficie del mesón',
-            'Preparar dosis de medicamentos 10:00 según tarjeta (5 correctos)',
-            'Cargar jeringas con agua bidestilada para bolo (Sofía, Emilia) y gastro (Mateo)',
+            'Preparar Vitamina D, ACD y medicamentos indicados según prescripción médica',
+            'Set Gastrostomía (Mateo): 1 bajada, 1 jeringa de 60 ml y 1 jeringa de 10 ml con agua destilada',
+            'Set Bolos (Sofía y Emilia): 1 jeringa de 10 ml y 4 jeringas vacías de 20 ml por paciente',
+            'Verificar agua bidestilada rotulada con fecha de apertura para alimentaciones y mudas',
           ],
-          actionLabel: 'Dejar bandeja lista',
-          onComplete: () => this._completeDuty('prep_meds_10', 'Bandeja de medicamentos y aguas bidestiladas lista.'),
+          actionLabel: 'Dejar bandeja de las 10:00 lista',
+          onComplete: () => this._completeDuty('prep_meds_10', 'Vit. D, ACD, jeringas (60/20/10 ml) y aguas bidestiladas listas.'),
         };
       }
       return null;
@@ -253,31 +254,31 @@ export class ShiftManager {
       const c09 = this.getDuty('chart_09');
       if (c09.unlocked && !c09.done) {
         return {
-          title: '6. Registrar Controles 09:00 en Ficha Clínica',
+          title: '6. Registrar Controles 09:00 y Presión Arterial en Ficha',
           subtitle: 'Computador Estación de Enfermería',
           description:
-            'Ingresa en la ficha clínica los signos vitales, muda, cambio de posición, rotación de sensor y tolerancia alimentaria de los 4 cupos.',
+            'Registra signos vitales (FC, FR, SpO2, T°), presión arterial del turno, diuresis/deposiciones, muda y volumen EFECTIVAMENTE administrado:',
           checklist: [
-            'Cupo 1 Mateo: T° 36.7°C · FC 137 · SpO2 97% · Gastro instalada',
-            'Cupo 2 Sofía: T° 36.8°C · FC 140 · SpO2 96% · Bolo tolerado',
-            'Cupo 3 Lucas: T° 36.6°C · FC 136 · SpO2 98% · Chupete completo',
-            'Cupo 4 Emilia: T° 36.7°C · FC 142 · SpO2 97% · Bolo + agua bidestilada',
+            'Cupo 1 Mateo: FC 137 · FR 44 · SpO2 97% · T° 36.7°C · PA 62/38 · GTT bomba OK',
+            'Cupo 2 Sofía: FC 140 · FR 46 · SpO2 96% · T° 36.8°C · PA 64/40 · Bolo SNG tolerado',
+            'Cupo 3 Lucas: FC 136 · FR 42 · SpO2 98% · T° 36.6°C · PA 68/42 · Chupete completo',
+            'Cupo 4 Emilia: FC 142 · FR 45 · SpO2 97% · T° 36.7°C · PA 63/39 · Bolo + diuresis (+)',
           ],
-          actionLabel: 'Guardar registros 09:00',
+          actionLabel: 'Guardar registros 09:00 en hoja clínica',
           onComplete: () => this._completeChart09(),
         };
       }
       const c12 = this.getDuty('chart_12');
       if (c12.unlocked && !c12.done) {
         return {
-          title: '16. Registrar Controles 12:00 en Ficha Clínica',
+          title: '16. Registrar Controles 12:00 y Pesos en Ficha',
           subtitle: 'Computador Estación de Enfermería',
           description:
-            'Registra el peso actualizado, aseo/baño, signos vitales, alimentación de las 12:30 y observaciones (educación a padres / cambio de sábana).',
+            'Documenta los signos vitales del mediodía, peso actualizado de los 4 cupos, cambio de sábanas obligatorio, alimentación 12:30 y tolerancia:',
           checklist: [
-            'Registrar signos vitales y pesos de los 4 cupos',
-            'Documentar alimentación 12:30 (chupete, bolo, gastro)',
-            'Consignar educación entregada a padres y tolerancia gástrica',
+            'Registrar FC, FR, SpO2, T° y control de peso de los 4 recién nacidos',
+            'Registrar volumen efectivamente ingerido/administrado a las 12:30 y lavado GTT (1 ml)',
+            'Consignar cambio de sábanas, educación entregada a padres y episodio de vómito',
           ],
           actionLabel: 'Guardar registros 12:00',
           onComplete: () => this._completeChart12(),
@@ -291,17 +292,17 @@ export class ShiftManager {
       const d = this.getDuty('review_orders');
       if (d.unlocked && !d.done) {
         return {
-          title: '18. Revisar Indicaciones Nuevas del Día',
-          subtitle: 'Tablero de Indicaciones Médicas · Neonatólogo',
+          title: '18. Revisar Indicaciones Médicas y Actualizar Entrega',
+          subtitle: 'Alrededor de las 13:00 · Hoja de entrega actualizada',
           description:
-            'El equipo médico actualizó las indicaciones tras la visita matinal. Revísalas y actualiza las tarjetas de cuidado:',
+            'Los médicos dejaron las nuevas indicaciones de la mañana (~11:00). Revísalas y actualiza la hoja de entrega para el personal entrante:',
           checklist: [
-            'Mateo (Cupo 1): Aumentar volumen de gastroclisis +2 ml por toma',
-            'Sofía (Cupo 2): Mantener monitorización continua de SpO2',
-            'Lucas (Cupo 3): Fomentar lactancia y apego canguro con padres',
-            'Emilia (Cupo 4): Resultado de exámenes en rango normal; vigilar reflujo',
+            'Mateo (Cupo 1): Aumentar volumen GTT +2 ml/toma y mantener lavado con 1 ml agua destilada',
+            'Sofía (Cupo 2): Continuar monitorización SpO2 y verificar marca externa de SNG antes de cada bolo',
+            'Lucas (Cupo 3): Fomentar apego y educación a padres sobre muda y prevención de caídas',
+            'Actualizar hoja de entrega con los cambios y eventos del turno para el equipo entrante',
           ],
-          actionLabel: 'Confirmar indicaciones y cerrar bloque',
+          actionLabel: 'Confirmar indicaciones y cerrar turno',
           onComplete: () => this._completeOrders(),
         };
       }
@@ -536,30 +537,33 @@ export class ShiftManager {
       };
     }
 
-    // #2 REVISAR BOLSA DE REANIMACIÓN (AMBU)
+    // #2 CHECKLIST DE EQUIPOS Y BOLSA DE EMERGENCIA
     const ambu = this.getDuty('ambu_check');
     if (ambu.unlocked && !ambu.done && !p.ambuChecked) {
       const hasLooseTube = p.cupo === 2;
       return {
-        title: `2. Revisar Bolsa de Reanimación — Cupo ${p.cupo} (${p.name})`,
-        subtitle: 'Chequeo de seguridad de inicio de turno',
+        title: `2. Checklist Equipos y Bolsa de Emergencia — Cupo ${p.cupo} (${p.name})`,
+        subtitle: 'Pauta oficial de seguridad al inicio del turno',
         description: hasLooseTube
-          ? '¡Ojo! La manguera de oxígeno de la bolsa Ambu en Cupo 2 está suelta. Conéctala bien y prueba la válvula de presión.'
-          : `Verifica que la bolsa de reanimación neonatal del Cupo ${p.cupo} esté armada, limpia y conectada al flujómetro de O2.`,
+          ? '¡Atención! La silicona de oxígeno del Ambú en Cupo 2 está desconectada del flujómetro de 15 L. Reconéctala y verifica todo el set.'
+          : `Verifica el checklist completo de emergencia del Cupo ${p.cupo} (Ambú, O2 15 L, circuito de aspiración cerrado y fonendoscopio):`,
         checklist: [
-          'Comprobar mascarilla neonatal adecuada al tamaño del bebé',
-          hasLooseTube ? 'Reconectar manguera de oxígeno al flujómetro' : 'Verificar conexión firme a red de oxígeno',
-          'Comprimir bolsa para confirmar sellado y válvula funcional',
+          hasLooseTube
+            ? 'Reconectar silicona de O2 y niple al flujómetro de 15 litros'
+            : 'Comprobar O2, flujómetro de 15 L, silicona, niple y bolsa de emergencia (UCI-UTI-BAS)',
+          'Verificar Ambú íntegro con mascarilla neonatal del tamaño adecuado listo para uso',
+          'Confirmar set de aspiración completo (frasco, bolsa, sonda, regulador de vacío y silicona CERRADA en bolsa)',
+          'Confirmar fonendoscopio disponible en la unidad y registrar en checklist',
         ],
-        actionLabel: 'Bolsa de reanimación OK',
+        actionLabel: 'Checklist de emergencia OK',
         onComplete: () => {
           p.ambuChecked = true;
           ambu.progress += 1;
           this.sound.playSuccess();
           if (ambu.progress >= 4) {
-            this._completeDuty('ambu_check', 'Las 4 bolsas de reanimación están operativas y seguras.');
+            this._completeDuty('ambu_check', 'Checklist de emergencia y Ambú completo en los 4 cupos.');
           } else {
-            this.onToast(`Ambu Cupo ${p.cupo} OK (${ambu.progress}/4).`);
+            this.onToast(`Checklist Cupo ${p.cupo} OK (${ambu.progress}/4).`);
             this._refreshMarkers();
             this.onStateChange(this);
           }
@@ -567,18 +571,18 @@ export class ShiftManager {
       };
     }
 
-    // #4 ATENDER PACIENTES 9AM
+    // #4 PRIMERA ATENCIÓN 09:00 (SV + PA + MUDA + CORDÓN + ROTULACIÓN)
     const care09 = this.getDuty('care_09');
     if (care09.unlocked && !care09.done && !p.care09Done) {
       return {
-        title: `4. Atención 09:00 — Cupo ${p.cupo}: ${p.name}`,
+        title: `4. Primera Atención 09:00 — Cupo ${p.cupo}: ${p.name}`,
         subtitle: `${p.gestationalAge} · ${p.bedLabel}`,
-        description: 'Realiza la atención integral matinal cuidando termorregulación y manipulación mínima:',
+        description: 'Realiza control de signos vitales (incluyendo presión arterial del turno), evaluación, muda según protocolo y verificación de rotulación:',
         checklist: [
-          `Controlar signos vitales (T° ${p.temp.toFixed(1)}°C, FC ${Math.round(p.hr)}, SpO2 ${Math.round(p.spo2)}%)`,
-          'Realizar muda de pañal y aseo perineal suave',
-          'Rotar sensor de saturación (SpO2) para proteger la piel',
-          'Cambiar posición del bebé y acomodar nido de contención',
+          `Signos vitales + PA: FC ${Math.round(p.hr)}, FR 44, SpO2 ${Math.round(p.spo2)}%, T° ${p.temp.toFixed(1)}°C y Presión Arterial`,
+          'Evaluar abdomen, tono/piel, aseo ocular (SF 0,9%) y aseo de cordón con alcohol 70% (dejar fuera del pañal)',
+          'Muda en área limpia/sucia: pliegue inguinal der → izq y genitales de adelante hacia atrás sin repasar tórula',
+          'Verificar rotulación con fecha de apertura (agua bidestilada, alcohol 70%, humidificador) y rotar sensor SpO2',
         ],
         actionLabel: `Finalizar atención 09:00 de ${p.name}`,
         onComplete: () => {
@@ -586,7 +590,7 @@ export class ShiftManager {
           care09.progress += 1;
           this.sound.playSuccess();
           if (care09.progress >= 4) {
-            this._completeDuty('care_09', 'Atención de las 09:00 completada en los 4 cupos.');
+            this._completeDuty('care_09', 'Atención 09:00 (SV, PA, muda y rotulación) lista en los 4 cupos.');
           } else {
             this.onToast(`Atención 09:00 Cupo ${p.cupo} lista (${care09.progress}/4).`);
             this._refreshMarkers();
@@ -596,30 +600,30 @@ export class ShiftManager {
       };
     }
 
-    // #5 ALIMENTAR BEBÉS 9AM (chupete / bolo / gastro)
+    // #5 ALIMENTAR BEBÉS 9AM (Anexo MINSAL: Chupete / Bolo SNG / Gastrostomía GTT)
     const feed09 = this.getDuty('feed_09');
     if (feed09.unlocked && !feed09.done && !p.feed09Done) {
       const feedSteps = {
         chupete: [
-          'Entibiar mamadera y verificar temperatura',
-          'Posicionar semi-incorporado y alimentar con chupete a su ritmo',
-          'Sacar chanchitos suavemente al terminar',
+          'Higiene de manos, verificar identidad/leche/volumen y alinear cabeza y cuello con contención',
+          'Ofrecer mamadera respetando ritmo succión-deglución-respiración sin forzar ni verter leche',
+          'Vigilar coordinación/SpO2, favorecer eructo y registrar volumen EFECTIVAMENTE ingerido',
         ],
         bolo: [
-          'Verificar ubicación de sonda orogástrica y residuo',
-          'Administrar leche en bolo por gravedad lentamente',
-          'Permeabilizar sonda con agua bidestilada tibia',
+          'Revisar fijación y marca externa de SNG (NO confirmar por auscultación de aire ni manipular profundidad)',
+          'Conectar jeringa sin émbolo y administrar bolo lentamente por gravedad sin empujar ni forzar',
+          'Vigilar tolerancia/distensión, lavar solo con volumen indicado y cerrar dispositivo',
         ],
         gastro: [
-          'Cargar jeringa de leche en bomba de gastroclisis',
-          'Programar velocidad indicada y verificar conexión de bajada',
-          'Dejar infusión continua supervisada',
+          'Revisar estoma GTT, piel circundante, botón/sonda y cargar jeringa de 60 ml prescrita',
+          'Instalar en bomba de jeringa, purgar/cebar extensión sin aire y verificar velocidad/tiempo en pantalla',
+          'Iniciar infusión comprobando línea sin acodamientos y vigilar tolerancia continua',
         ],
       };
       return {
         title: `5. Alimentación 09:00 — Cupo ${p.cupo}: ${p.name}`,
-        subtitle: `Vía indicada: ${p.feedLabel}`,
-        description: `Alimenta a ${p.name} respetando su vía indicada (${p.feedLabel}):`,
+        subtitle: `Anexo Alimentación · Vía: ${p.feedLabel}`,
+        description: `Administra la alimentación de ${p.name} cumpliendo el protocolo de seguridad de la unidad (no mezclar medicamentos con leche):`,
         checklist: feedSteps[p.feedType],
         actionLabel: `Confirmar alimentación (${p.feedType.toUpperCase()})`,
         onComplete: () => {
@@ -627,7 +631,7 @@ export class ShiftManager {
           feed09.progress += 1;
           this.sound.playSuccess();
           if (feed09.progress >= 4) {
-            this._completeDuty('feed_09', 'Los 4 bebés fueron alimentados según indicación.');
+            this._completeDuty('feed_09', 'Los 4 bebés fueron alimentados según protocolo MINSAL.');
           } else {
             this.onToast(`Alimentación ${p.name} lista (${feed09.progress}/4).`);
             this._refreshMarkers();
@@ -637,23 +641,24 @@ export class ShiftManager {
       };
     }
 
-    // #8 RETIRAR BAJADA DE LECHE GASTRO EN CUPO 1
+    // #8 LAVADO GTT (1 ML) Y RETIRAR BAJADA DE LECHE EN CUPO 1
     const cleanGastro = this.getDuty('clean_gastro');
     if (cleanGastro.unlocked && !cleanGastro.done && p.id === 'cupo-1' && this.carrying !== 'gastro_line') {
       return {
-        title: '8. Retirar Bajada de Leche Terminada (Mateo)',
-        subtitle: 'Cupo 1 · Bomba de Gastroclisis finalizada',
+        title: '8. Lavar GTT (1 ml) y Retirar Bajada — Mateo (Cupo 1)',
+        subtitle: 'Bomba de jeringa GTT finalizada',
         description:
-          'La gastroclisis de Mateo ya terminó. Desconecta la bajada de leche, permeabiliza su sonda con agua bidestilada y lleva la bajada al Lavamanos.',
+          'La alimentación por gastrostomía de Mateo terminó. Detén la bomba, realiza el lavado con 1 ml de agua destilada y lleva la bajada al Lavamanos.',
         checklist: [
-          'Detener bomba de infusión y pinzar sonda',
-          'Retirar bajada de leche para higienizarla en el lavamanos',
+          'Detener bomba de jeringa y pinzar/cerrar según protocolo',
+          'Realizar lavado de sonda GTT con 1 ml de agua destilada',
+          'Desconectar bajada de alimentación para limpiarla en el lavamanos',
         ],
         actionLabel: 'Llevar bajada al Lavamanos',
         onComplete: () => {
           this.carrying = 'gastro_line';
           this.sound.playClick();
-          this.onToast('Bajada de leche en mano → Dirígete al Lavamanos (pared derecha).');
+          this.onToast('GTT lavada con 1 ml → Lleva la bajada al Lavamanos (pared derecha).');
           this._refreshMarkers();
           this.onStateChange(this);
         },
@@ -664,34 +669,34 @@ export class ShiftManager {
     const exams = this.getDuty('assist_exams');
     if (exams.unlocked && !exams.done && p.id === 'cupo-4' && this.carrying === 'exam_kit') {
       return {
-        title: '11. Asistir en Toma de Exámenes — Emilia (Cupo 4)',
-        subtitle: 'Paso 2 de 2 · Con bandeja de exámenes',
+        title: '11. Apoyar en Toma de Exámenes — Emilia (Cupo 4)',
+        subtitle: 'Paso 2 de 2 · Con bandeja de muestras',
         description:
-          'Contén a Emilia con suavidad mientras se realiza la punción y asegúrate de rotular correctamente las muestras para laboratorio.',
+          'Colabora con el profesional responsable durante el procedimiento, entregando contención y posicionamiento seguro a Emilia.',
         checklist: [
-          'Posicionar y contener a Emilia (analgesia no farmacológica)',
-          'Asistir recolección de muestra y compresión suave post-punción',
-          'Verificar rótulo de tubos y enviar a laboratorio',
+          'Ayudar con la contención y posicionamiento cómodo de Emilia',
+          'Colaborar en la recolección y orden de los materiales',
+          'Realizar cuidados posteriores y dejar a Emilia tranquila',
         ],
-        actionLabel: 'Completar asistencia de exámenes',
+        actionLabel: 'Completar apoyo en exámenes',
         onComplete: () => {
           this.carrying = null;
-          this._completeDuty('assist_exams', 'Exámenes de Emilia tomados y rotulados correctamente.');
+          this._completeDuty('assist_exams', 'Apoyo en toma de exámenes de Emilia completado.');
         },
       };
     }
 
-    // #13 ATENCIÓN DE BEBÉS 12:00
+    // #13 SEGUNDA ATENCIÓN 12:00 (CAMBIO DE SÁBANAS OBLIGATORIO + PESO + BAÑO/TALLA)
     const care12 = this.getDuty('care_12');
     if (care12.unlocked && !care12.done && !p.care12Done) {
       return {
-        title: `13. Atención 12:00 — Cupo ${p.cupo}: ${p.name}`,
-        subtitle: `Peso, aseo, signos vitales y cambio de posición`,
-        description: 'Realiza la atención completa del mediodía con los insumos preparados:',
+        title: `13. Segunda Atención 12:00 — Cupo ${p.cupo}: ${p.name}`,
+        subtitle: `Cambio de sábanas obligatorio + Control de peso`,
+        description: 'Realiza los cuidados programados de las 12:00 (recuerda: recambio de incubadora cada 7 días, talla domingos y baño en tina jueves/domingos):',
         checklist: [
-          `Controlar peso en pesa calibrada (${p.weightKg.toFixed(2)} kg)`,
-          'Aseo matinal / baño con shampoo neutro y cambio de sábanas si requiere',
-          'Signos vitales, muda, rotación de sensor SpO2 y postura cómoda',
+          `Control de peso obligatorio en pesa neonatal (${p.weightKg.toFixed(2)} kg)`,
+          'Cambio de sábanas obligatorio (superficie limpia, seca y segura)',
+          'Signos vitales (FC, FR, SpO2, T°), muda, rotación de sensor y prevención de lesiones por presión',
         ],
         actionLabel: `Finalizar atención 12:00 de ${p.name}`,
         onComplete: () => {
@@ -699,7 +704,7 @@ export class ShiftManager {
           care12.progress += 1;
           this.sound.playSuccess();
           if (care12.progress >= 4) {
-            this._completeDuty('care_12', 'Atención de las 12:00 completada en los 4 cupos.');
+            this._completeDuty('care_12', 'Atención 12:00 (pesos y sábanas) completada en los 4 cupos.');
           } else {
             this.onToast(`Atención 12:00 Cupo ${p.cupo} lista (${care12.progress}/4).`);
             this._refreshMarkers();
