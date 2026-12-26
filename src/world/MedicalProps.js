@@ -392,9 +392,33 @@ function buildIsolette8000(group, celMat, seedBase) {
 }
 
 /**
+ * Helper: crea el cuenco curvo azul cobalto característico de la Dräger Caleo
+ * con ExtrudeGeometry suave (sin escalones en bloque).
+ */
+function caleoBowlPart(width, height, depth, color, cx, baseY, cz) {
+  const halfW = width * 0.5;
+  const shape = new THREE.Shape();
+  shape.moveTo(-halfW, height);
+  shape.lineTo(-halfW, height * 0.72);
+  shape.quadraticCurveTo(-halfW * 0.85, height * 0.04, -halfW * 0.42, 0);
+  shape.lineTo(halfW * 0.42, 0);
+  shape.quadraticCurveTo(halfW * 0.85, height * 0.04, halfW, height * 0.72);
+  shape.lineTo(halfW, height);
+  shape.closePath();
+
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: false,
+    curveSegments: 10,
+  });
+  g.translate(cx, baseY, cz - depth * 0.5);
+  return colorizeGeometry(g, color);
+}
+
+/**
  * Construye el modelo 3D cel-shaded de la incubadora Dräger Caleo
- * (cuenco azul cobalto curvo, columna izquierda con fuelle, pedales anclados,
- * cúpula acrílica curva continua, JumboPorts y pantalla lateral conectada con brazo articulado).
+ * (cuenco azul cobalto curvo esculpido de 1 pieza, columna izquierda con fuelle y barras cromadas,
+ * pedales anclados, cúpula acrílica curva continua, JumboPorts esculpidos y pantalla lateral articulada).
  */
 function buildCaleo(group, celMat, seedBase) {
   const parts = [];
@@ -430,21 +454,23 @@ function buildCaleo(group, celMat, seedBase) {
     boxPart(0.12, 0.04, 0.28, WARD_COLORS.caleoWhite, -0.48, 0.24, 0),
     boxPart(0.12, 0.04, 0.28, WARD_COLORS.caleoWhite, -0.48, 0.78, 0),
     // Brazo soporte blanco bajo el cuenco azul
-    boxPart(0.70, 0.11, 0.42, WARD_COLORS.caleoWhite, 0.04, 0.52, 0)
+    boxPart(0.70, 0.11, 0.42, WARD_COLORS.caleoWhite, 0.04, 0.51, 0)
   );
 
   // 3. Cajón inferior ancho único anclado bajo el brazo soporte
   parts.push(
-    boxPart(0.66, 0.18, 0.44, WARD_COLORS.isoDrawer, 0.08, 0.38, 0),
-    boxPart(0.14, 0.025, 0.03, WARD_COLORS.metalDark, 0.08, 0.42, 0.23)
+    boxPart(0.66, 0.18, 0.44, WARD_COLORS.isoDrawer, 0.08, 0.37, 0),
+    boxPart(0.14, 0.025, 0.03, WARD_COLORS.metalDark, 0.08, 0.41, 0.23)
   );
 
-  // 4. Cuenco / cuna azul cobalto característico de Dräger Caleo
+  // 4. Cuenco / cuna azul cobalto CURVO esculpido (sello real de Dräger Caleo)
   parts.push(
-    boxPart(0.66, 0.14, 0.44, WARD_COLORS.caleoBlue, 0.04, 0.62, 0),
-    boxPart(0.86, 0.14, 0.54, WARD_COLORS.caleoBlue, 0.04, 0.72, 0),
-    boxPart(0.98, 0.12, 0.60, WARD_COLORS.caleoBlue, 0.04, 0.82, 0),
-    boxPart(1.04, 0.05, 0.64, WARD_COLORS.caleoBlueDark, 0.04, 0.89, 0),
+    caleoBowlPart(0.98, 0.34, 0.56, WARD_COLORS.caleoBlue, 0.04, 0.55, 0),
+    // Borde superior azul más intenso + manillas/esquineros integrados
+    boxPart(1.04, 0.05, 0.62, WARD_COLORS.caleoBlueDark, 0.04, 0.895, 0),
+    boxPart(0.06, 0.09, 0.08, WARD_COLORS.caleoBlueDark, -0.45, 0.91, 0.28),
+    boxPart(0.06, 0.09, 0.08, WARD_COLORS.caleoBlueDark, 0.53, 0.91, 0.28),
+    // Colchón y nido de contención acolchado
     boxPart(0.86, 0.055, 0.48, WARD_COLORS.sheetClean, 0.04, 0.915, 0)
   );
   addBabyNestParts(parts, 0.04, 0.94, 0);
@@ -455,25 +481,29 @@ function buildCaleo(group, celMat, seedBase) {
     boxPart(0.24, 0.22, 0.06, WARD_COLORS.caleoWhite, -0.69, 1.00, 0.12),
     boxPart(0.13, 0.12, 0.065, 0x204266, -0.72, 1.01, 0.125),
     cylPart(0.025, 0.025, 0.03, 10, WARD_COLORS.metalSoft, -0.61, 0.95, 0.16, Math.PI / 2),
-    // Poste trasero anclado a la columna + soporte a la bandeja crema
-    boxPart(0.14, 0.04, 0.06, WARD_COLORS.metalDark, -0.38, 0.78, -0.30),
-    cylPart(0.018, 0.018, 0.92, 10, WARD_COLORS.metalSoft, -0.32, 1.24, -0.34),
-    boxPart(0.18, 0.03, 0.06, WARD_COLORS.metalDark, -0.39, 1.44, -0.30),
-    boxPart(0.32, 0.035, 0.24, WARD_COLORS.wallTrim, -0.46, 1.47, -0.26)
+    // Poste trasero anclado a la columna + soporte a la bandeja crema superior
+    boxPart(0.14, 0.04, 0.06, WARD_COLORS.metalDark, -0.40, 0.78, -0.26),
+    cylPart(0.018, 0.018, 0.88, 10, WARD_COLORS.metalSoft, -0.36, 1.22, -0.29),
+    boxPart(0.16, 0.03, 0.05, WARD_COLORS.metalDark, -0.41, 1.44, -0.25),
+    boxPart(0.30, 0.032, 0.22, WARD_COLORS.wallTrim, -0.47, 1.465, -0.22)
   );
 
-  // 6. Marcos cel-shaded de los JumboPorts frontales
+  // 6. Marcos cel-shaded esculpidos de los JumboPorts frontales (pilares + arcos + pestillos)
   for (const fx of [-0.36, 0.04, 0.44]) {
-    parts.push(boxPart(0.038, 0.28, 0.024, WARD_COLORS.caleoWhite, fx, 1.06, 0.282));
+    parts.push(boxPart(0.042, 0.28, 0.028, WARD_COLORS.caleoWhite, fx, 1.06, 0.282));
   }
   for (const jx of [-0.16, 0.24]) {
-    parts.push(boxPart(0.30, 0.024, 0.024, WARD_COLORS.caleoWhite, jx, 1.18, 0.282));
+    parts.push(
+      boxPart(0.32, 0.024, 0.028, WARD_COLORS.caleoWhite, jx, 1.19, 0.282),
+      boxPart(0.32, 0.022, 0.028, WARD_COLORS.caleoWhite, jx, 0.95, 0.282),
+      boxPart(0.045, 0.022, 0.034, WARD_COLORS.metalSoft, jx, 1.19, 0.292)
+    );
   }
 
   group.add(buildCelMesh(parts, celMat, { seed: seedBase + 1 }));
 
   // 7. Cúpula acrílica curva continua de 1 sola pieza estilo Dräger Caleo
-  const dome = createAcrylicDome(0.92, 0.44, 0.56, { curved: true, seed: seedBase + 2, edgeColor: 0x3b638a });
+  const dome = createAcrylicDome(0.92, 0.46, 0.56, { curved: true, seed: seedBase + 2, edgeColor: 0x3b638a });
   dome.position.set(0.04, 0.91, 0);
   group.add(dome);
 }
@@ -503,7 +533,7 @@ export function createPatientCupo(config, celMat, seedBase) {
     addBabyNestParts(baseParts, 0, 0.88, 0);
     group.add(buildCelMesh(baseParts, celMat, { seed: seedBase + 1 }));
 
-    // Paredes acrílicas abiertas arriba (4 caras sin tapa)
+    // 4 paredes acrílicas reales abiertas arriba (sin tapa superior)
     const acrylicMat = new THREE.MeshBasicMaterial({
       color: 0xcbe8ff,
       transparent: true,
@@ -511,11 +541,20 @@ export function createPatientCupo(config, celMat, seedBase) {
       side: THREE.DoubleSide,
       depthWrite: false,
     });
-    const wallGeo = new THREE.BoxGeometry(0.92, 0.26, 0.56);
-    const wall = new THREE.Mesh(wallGeo, acrylicMat);
-    wall.position.set(0, 0.95, 0);
-    wall.add(createSketchLines(wallGeo, { seed: seedBase + 2, opacity: 0.48, color: 0x567d94 }));
-    group.add(wall);
+    const panes = [
+      [0.92, 0.24, 0.016, 0, 0.94, 0.275],
+      [0.92, 0.24, 0.016, 0, 0.94, -0.275],
+      [0.016, 0.24, 0.54, -0.455, 0.94, 0],
+      [0.016, 0.24, 0.54, 0.455, 0.94, 0],
+    ];
+    panes.forEach(([w, h, d, x, y, z], idx) => {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const pane = new THREE.Mesh(geo, acrylicMat);
+      pane.position.set(x, y, z);
+      pane.renderOrder = 3;
+      pane.add(createSketchLines(geo, { seed: seedBase + 20 + idx, opacity: 0.46, color: 0x567d94 }));
+      group.add(pane);
+    });
   }
 
   // 3. Bebé estilizado Ghibli (animado al respirar / llorar)
