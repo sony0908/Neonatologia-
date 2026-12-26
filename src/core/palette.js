@@ -39,7 +39,11 @@ export const WARD_COLORS = {
   wheelDark: 0x454f57,       // Ruedas médicas pizarra
   incMattress: 0xf9f1dc,     // Colchón crema
   incNest: 0xe9c8a8,         // Nido de contención durazno suave
-  cribWood: 0xd4a97d,        // Cuna cálida
+  cribWood: 0xd4a97d,        // Madera silla padres
+  cribGreen: 0x4b9968,       // Cuna neonatal hospitalaria verde (foto referencia)
+  cribGreenSoft: 0x8cc7a0,   // Columna suave verde cuna
+  cribBlue: 0x5d9ec7,        // Cuna neonatal hospitalaria celeste
+  cribBlueSoft: 0x99c6e3,    // Columna suave celeste cuna
   sheetClean: 0xf7f8fa,      // Sábana limpia blanca-celeste
   sheetStain: 0xe3d398,      // Sábana manchada post-vómito
 

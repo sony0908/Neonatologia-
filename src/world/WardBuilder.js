@@ -7,6 +7,7 @@ import { WARD_COLORS, SHIFT_LIGHTING } from '../core/palette.js';
 import {
   buildCelMesh,
   boxPart,
+  buildHospitalCrib,
   createPatientCupo,
   createNursingStation,
   createClinicalCounters,
@@ -49,7 +50,8 @@ export const PATIENT_CONFIGS = [
     gestationalAge: '37 sem',
     weightKg: 2.86,
     bedType: 'crib',
-    bedLabel: 'Cuna acrílica',
+    cribColor: 'green',
+    bedLabel: 'Cuna neonatal verde',
     feedType: 'chupete',
     feedLabel: 'Chupete / Mamadera',
     swaddleColor: WARD_COLORS.swaddleMint,
@@ -324,6 +326,16 @@ export class WardBuilder {
         marker: this.westStations.markerBreakfast,
       }
     );
+    // Cuna neonatal celeste de recambio estacionada junto al carro de insumos (Pared Oeste)
+    const spareBlueCrib = new THREE.Group();
+    buildHospitalCrib(spareBlueCrib, this.celMat, {
+      colorVariant: 'blue',
+      withNest: false,
+      seedBase: 360,
+    });
+    spareBlueCrib.position.set(-6.55, 0, 1.05);
+    spareBlueCrib.rotation.y = Math.PI / 2;
+    this.wardGroup.add(spareBlueCrib);
   }
 
   _buildColliders() {
@@ -353,8 +365,9 @@ export class WardBuilder {
     // Mesones Este
     addBox(1.1, 1.0, 6.2, 6.92, 0.5, 0.85);
 
-    // Carro y mesa Oeste
+    // Carro, cuna celeste de recambio y mesa Oeste
     addBox(1.0, 1.1, 1.6, -6.85, 0.55, -1.1);
+    addBox(0.75, 1.0, 1.05, -6.55, 0.5, 1.05);
     addBox(1.25, 0.9, 1.25, -6.55, 0.45, 3.2);
 
     const merged = mergeGeometries(boxes, false);

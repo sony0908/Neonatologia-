@@ -509,58 +509,112 @@ function buildCaleo(group, celMat, seedBase) {
 }
 
 /**
+ * Construye la cuna neonatal hospitalaria real con pedestal central, base rodante en X
+ * de 4 ruedas, marco tubular con asas y batea acrílica abierta (disponible en verde o celeste).
+ */
+export function buildHospitalCrib(group, celMat, { colorVariant = 'green', withNest = true, seedBase = 300 } = {}) {
+  const frameCol = colorVariant === 'blue' ? WARD_COLORS.cribBlue : WARD_COLORS.cribGreen;
+  const colSoft = colorVariant === 'blue' ? WARD_COLORS.cribBlueSoft : WARD_COLORS.cribGreenSoft;
+  const edgeCol = colorVariant === 'blue' ? 0x457596 : 0x3b7854;
+
+  const parts = [];
+
+  // 1. Base rodante en X de 4 patas tubulares + ruedas tocando exactamente y=0
+  const legAngle = 0.50;
+  const legLen = 0.94;
+  const tipR = 0.43;
+  const wxTip = Math.cos(legAngle) * tipR;
+  const wzTip = Math.sin(legAngle) * tipR;
+
+  parts.push(
+    boxPart(legLen, 0.045, 0.055, frameCol, 0, 0.13, 0, 0, legAngle, 0),
+    boxPart(legLen, 0.045, 0.055, frameCol, 0, 0.13, 0, 0, -legAngle, 0),
+    cylPart(0.06, 0.068, 0.10, 12, frameCol, 0, 0.16, 0),
+    // Columna central elevadora suave + soporte bajo la batea
+    cylPart(0.052, 0.056, 0.54, 12, colSoft, 0, 0.46, 0),
+    boxPart(0.46, 0.045, 0.28, frameCol, 0, 0.72, 0)
+  );
+
+  for (const [wx, wz] of [[-wxTip, wzTip], [wxTip, wzTip], [-wxTip, -wzTip], [wxTip, -wzTip]]) {
+    parts.push(
+      cylPart(0.046, 0.046, 0.032, 10, WARD_COLORS.wheelDark, wx, 0.046, wz, 0, 0, Math.PI / 2),
+      boxPart(0.042, 0.075, 0.042, frameCol, wx, 0.095, wz)
+    );
+  }
+
+  // 2. Marco tubular superior del color de la cuna (borde superior + soportes laterales + asas de empuje)
+  const rimY = 0.96;
+  parts.push(
+    // Barras largas delantera y trasera
+    cylPart(0.017, 0.017, 0.94, 8, frameCol, 0, rimY, 0.285, 0, 0, Math.PI / 2),
+    cylPart(0.017, 0.017, 0.94, 8, frameCol, 0, rimY, -0.285, 0, 0, Math.PI / 2),
+    // Barras cortas laterales (asas)
+    cylPart(0.017, 0.017, 0.58, 8, frameCol, -0.47, rimY, 0, Math.PI / 2, 0, 0),
+    cylPart(0.017, 0.017, 0.58, 8, frameCol, 0.47, rimY, 0, Math.PI / 2, 0, 0),
+    // Dos brazos en U que conectan el pedestal central con el marco superior
+    boxPart(0.035, 0.24, 0.035, frameCol, -0.22, 0.84, 0.27, 0.14, 0, 0),
+    boxPart(0.035, 0.24, 0.035, frameCol, 0.22, 0.84, 0.27, 0.14, 0, 0),
+    boxPart(0.035, 0.24, 0.035, frameCol, -0.22, 0.84, -0.27, -0.14, 0, 0),
+    boxPart(0.035, 0.24, 0.035, frameCol, 0.22, 0.84, -0.27, -0.14, 0, 0),
+    // Base inferior blanca bajo el colchón + colchón + sábana
+    boxPart(0.78, 0.04, 0.44, WARD_COLORS.isoPedestal, 0, 0.75, 0),
+    boxPart(0.76, 0.06, 0.42, WARD_COLORS.sheetClean, 0, 0.80, 0)
+  );
+
+  if (withNest) {
+    addBabyNestParts(parts, 0, 0.83, 0);
+  }
+
+  group.add(buildCelMesh(parts, celMat, { seed: seedBase + 1 }));
+
+  // 3. Batea acrílica transparente abierta arriba (4 paredes levemente inclinadas hacia afuera)
+  const acrylicMat = new THREE.MeshBasicMaterial({
+    color: 0xd6f0ff,
+    transparent: true,
+    opacity: 0.30,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const panes = [
+    { w: 0.88, h: 0.22, d: 0.014, x: 0, y: 0.86, z: 0.255, rx: 0.16, rz: 0 },
+    { w: 0.88, h: 0.22, d: 0.014, x: 0, y: 0.86, z: -0.255, rx: -0.16, rz: 0 },
+    { w: 0.014, h: 0.22, d: 0.50, x: -0.435, y: 0.86, z: 0, rx: 0, rz: 0.14 },
+    { w: 0.014, h: 0.22, d: 0.50, x: 0.435, y: 0.86, z: 0, rx: 0, rz: -0.14 },
+  ];
+  panes.forEach((p, idx) => {
+    const geo = new THREE.BoxGeometry(p.w, p.h, p.d);
+    const pane = new THREE.Mesh(geo, acrylicMat);
+    pane.position.set(p.x, p.y, p.z);
+    pane.rotation.set(p.rx, 0, p.rz);
+    pane.renderOrder = 3;
+    pane.add(createSketchLines(geo, { seed: seedBase + 20 + idx, opacity: 0.42, color: edgeCol }));
+    group.add(pane);
+  });
+}
+
+/**
  * Construye un Cupo completo de Neonatología (Isolette 8000, Caleo o Cuna + Bebé + Monitor + Ambu + Panel mural).
  */
 export function createPatientCupo(config, celMat, seedBase) {
   const group = new THREE.Group();
 
-  // 1 y 2. Incubadora específica (Dräger Isolette 8000 / Dräger Caleo) o Cuna acrílica
+  // 1 y 2. Incubadora específica (Dräger Isolette 8000 / Dräger Caleo) o Cuna neonatal hospitalaria
   if (config.bedType === 'isolette8000') {
     buildIsolette8000(group, celMat, seedBase);
   } else if (config.bedType === 'caleo') {
     buildCaleo(group, celMat, seedBase);
   } else {
-    // Cuna acrílica / hospitalaria (Cupo 3 - Lucas)
-    const baseParts = [];
-    for (const dx of [-0.44, 0.44]) {
-      for (const dz of [-0.28, 0.28]) {
-        baseParts.push(cylPart(0.045, 0.045, 0.036, 10, WARD_COLORS.wheelDark, dx, 0.045, dz, 0, 0, Math.PI / 2));
-        baseParts.push(cylPart(0.024, 0.024, 0.72, 8, WARD_COLORS.cribWood, dx, 0.42, dz));
-      }
-    }
-    baseParts.push(boxPart(0.94, 0.075, 0.60, WARD_COLORS.cribWood, 0, 0.78, 0));
-    baseParts.push(boxPart(0.88, 0.065, 0.52, WARD_COLORS.sheetClean, 0, 0.85, 0));
-    addBabyNestParts(baseParts, 0, 0.88, 0);
-    group.add(buildCelMesh(baseParts, celMat, { seed: seedBase + 1 }));
-
-    // 4 paredes acrílicas reales abiertas arriba (sin tapa superior)
-    const acrylicMat = new THREE.MeshBasicMaterial({
-      color: 0xcbe8ff,
-      transparent: true,
-      opacity: 0.30,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const panes = [
-      [0.92, 0.24, 0.016, 0, 0.94, 0.275],
-      [0.92, 0.24, 0.016, 0, 0.94, -0.275],
-      [0.016, 0.24, 0.54, -0.455, 0.94, 0],
-      [0.016, 0.24, 0.54, 0.455, 0.94, 0],
-    ];
-    panes.forEach(([w, h, d, x, y, z], idx) => {
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const pane = new THREE.Mesh(geo, acrylicMat);
-      pane.position.set(x, y, z);
-      pane.renderOrder = 3;
-      pane.add(createSketchLines(geo, { seed: seedBase + 20 + idx, opacity: 0.46, color: 0x567d94 }));
-      group.add(pane);
+    buildHospitalCrib(group, celMat, {
+      colorVariant: config.cribColor || 'green',
+      withNest: true,
+      seedBase,
     });
   }
 
   // 3. Bebé estilizado Ghibli (animado al respirar / llorar)
   const babyGroup = new THREE.Group();
   const babyOffsetX = config.bedType === 'caleo' ? 0.04 : 0;
-  const babyBaseY = config.bedType === 'caleo' ? 0.97 : config.bedType === 'isolette8000' ? 0.95 : 0.91;
+  const babyBaseY = config.bedType === 'caleo' ? 0.97 : config.bedType === 'isolette8000' ? 0.95 : 0.86;
   babyGroup.position.set(babyOffsetX, babyBaseY, 0);
   babyGroup.userData.baseY = babyBaseY;
   const babyParts = [
