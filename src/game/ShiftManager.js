@@ -160,15 +160,16 @@ export class ShiftManager {
         p.hr = 136 + Math.sin(elapsed * 0.7 + cfg.cupo) * 4;
       }
 
+      const baseY = cupoObj.babyGroup.userData.baseY ?? 0.94;
       if (p.crying) {
         anyCry = true;
         // Bebé se mueve/agita suavemente al llorar
         cupoObj.babyGroup.rotation.z = Math.sin(elapsed * 12) * 0.14;
-        cupoObj.babyGroup.position.y = 0.94 + Math.abs(Math.sin(elapsed * 9)) * 0.025;
+        cupoObj.babyGroup.position.y = baseY + Math.abs(Math.sin(elapsed * 9)) * 0.022;
       } else {
         // Respiración tranquila
         cupoObj.babyGroup.rotation.z = 0;
-        cupoObj.babyGroup.position.y = 0.94 + Math.sin(elapsed * 2.2 + cfg.cupo) * 0.008;
+        cupoObj.babyGroup.position.y = baseY + Math.sin(elapsed * 2.2 + cfg.cupo) * 0.007;
       }
 
       cupoObj.monitor.state.spo2 = p.spo2;

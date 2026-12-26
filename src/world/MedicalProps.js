@@ -197,188 +197,285 @@ export function createFloatingMarker() {
 }
 
 /**
- * Construye el modelo 3D cel-shaded de la incubadora Dräger Isolette 8000
- * basado en fotografía de referencia (cuerpo celeste, cajones flotantes, cúpula achaflanada,
- * portillas circulares/ovaladas, bandeja lateral superior y porta-suero).
+ * Helper: crea una cúpula acrílica de una sola pieza (ExtrudeGeometry) con perfil
+ * biselado (Isolette 8000) o curvo (Caleo), sin tapas internas ni cortes horizontales.
  */
-function buildIsolette8000(group, celMat, acrylicMat, seedBase) {
+function createAcrylicDome(width, height, depth, { curved = false, seed = 10, edgeColor = 0x4b748f } = {}) {
+  const halfD = depth * 0.5;
+  const shape = new THREE.Shape();
+
+  if (curved) {
+    // Perfil curvo estilo Dräger Caleo
+    const wallH = height * 0.62;
+    shape.moveTo(-halfD, 0);
+    shape.lineTo(-halfD, wallH);
+    shape.quadraticCurveTo(-halfD, height, -halfD * 0.52, height);
+    shape.lineTo(halfD * 0.52, height);
+    shape.quadraticCurveTo(halfD, height, halfD, wallH);
+    shape.lineTo(halfD, 0);
+    shape.closePath();
+  } else {
+    // Perfil trapezoidal achaflanado estilo Dräger Isolette 8000
+    const wallH = height * 0.68;
+    const topHalfD = halfD * 0.58;
+    shape.moveTo(-halfD, 0);
+    shape.lineTo(-halfD, wallH);
+    shape.lineTo(-topHalfD, height);
+    shape.lineTo(topHalfD, height);
+    shape.lineTo(halfD, wallH);
+    shape.lineTo(halfD, 0);
+    shape.closePath();
+  }
+
+  const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
+    depth: width,
+    bevelEnabled: false,
+    curveSegments: 8,
+  });
+  // Centrar en X y rotar para que el perfil quede en YZ y la extrusión en X
+  extrudeGeo.translate(0, 0, -width * 0.5);
+  extrudeGeo.rotateY(Math.PI / 2);
+
+  const domeMat = new THREE.MeshBasicMaterial({
+    color: 0xcbe8ff,
+    transparent: true,
+    opacity: 0.30,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(extrudeGeo, domeMat);
+  mesh.renderOrder = 3;
+  const lines = createSketchLines(extrudeGeo, {
+    seed,
+    thresholdAngle: 18,
+    keepChance: 0.92,
+    opacity: 0.52,
+    wobble: 0.004,
+    color: edgeColor,
+  });
+  mesh.add(lines);
+  return mesh;
+}
+
+/**
+ * Helper: agrega un nido de contención neonatal acolchado (óvalo/herradura) sobre el colchón.
+ */
+function addBabyNestParts(parts, cx, baseY, cz) {
+  // Base acolchada del nido
+  parts.push(boxPart(0.56, 0.028, 0.32, WARD_COLORS.incNest, cx, baseY + 0.014, cz));
+  // Rodillos laterales redondeados de contención
+  parts.push(
+    cylPart(0.036, 0.036, 0.44, 10, WARD_COLORS.incNest, cx, baseY + 0.042, cz - 0.14, 0, 0, Math.PI / 2),
+    cylPart(0.036, 0.036, 0.44, 10, WARD_COLORS.incNest, cx, baseY + 0.042, cz + 0.14, 0, 0, Math.PI / 2),
+    cylPart(0.036, 0.036, 0.28, 10, WARD_COLORS.incNest, cx - 0.24, baseY + 0.042, cz, Math.PI / 2, 0, 0),
+    cylPart(0.036, 0.036, 0.28, 10, WARD_COLORS.incNest, cx + 0.24, baseY + 0.042, cz, Math.PI / 2, 0, 0)
+  );
+}
+
+/**
+ * Helper: anillo cel-shaded de portilla circular/ovalada con pestillo lateral.
+ */
+function torusPart(r, tube, radSegs, tubSegs, color, x, y, z, rx = 0, ry = 0, sx = 1, sy = 1) {
+  const g = new THREE.TorusGeometry(r, tube, radSegs, tubSegs);
+  g.scale(sx, sy, 1);
+  if (rx) g.rotateX(rx);
+  if (ry) g.rotateY(ry);
+  g.translate(x, y, z);
+  return colorizeGeometry(g, color);
+}
+
+/**
+ * Construye el modelo 3D cel-shaded de la incubadora Dräger Isolette 8000
+ * (cúpula trapezoidal continua de 1 pieza, pedales anclados al pedestal, ruedas exactas en las patas,
+ * cajones anclados al chasis, portillas cel-shaded con pestillos, bandeja lateral y porta-suero).
+ */
+function buildIsolette8000(group, celMat, seedBase) {
   const parts = [];
 
-  // Base en X blanca + 4 ruedas médicas + pedales de altura
+  // 1. Base en X blanca con ángulo exacto y ruedas alineadas al final de cada brazo (tocando y=0)
+  const legAngle = 0.46;
+  const legLen = 1.02;
+  const tipR = 0.46;
+  const wxTip = Math.cos(legAngle) * tipR;
+  const wzTip = Math.sin(legAngle) * tipR;
+
   parts.push(
-    boxPart(0.96, 0.06, 0.10, WARD_COLORS.isoPedestal, 0, 0.14, 0, 0, 0.42, 0),
-    boxPart(0.96, 0.06, 0.10, WARD_COLORS.isoPedestal, 0, 0.14, 0, 0, -0.42, 0),
-    boxPart(0.24, 0.14, 0.24, WARD_COLORS.isoPedestal, 0, 0.22, 0),
-    // Pedales centrales de elevación
-    boxPart(0.10, 0.03, 0.12, WARD_COLORS.metalSoft, -0.07, 0.11, 0.19, 0.18, 0, 0),
-    boxPart(0.10, 0.03, 0.12, WARD_COLORS.metalSoft, 0.07, 0.11, 0.19, 0.18, 0, 0),
-    // Columna elevadora central
-    cylPart(0.085, 0.095, 0.56, 12, WARD_COLORS.isoPedestal, 0, 0.48, 0)
+    boxPart(legLen, 0.06, 0.095, WARD_COLORS.isoPedestal, 0, 0.145, 0, 0, legAngle, 0),
+    boxPart(legLen, 0.06, 0.095, WARD_COLORS.isoPedestal, 0, 0.145, 0, 0, -legAngle, 0),
+    boxPart(0.26, 0.13, 0.24, WARD_COLORS.isoPedestal, 0, 0.18, 0),
+    // Columna elevadora central telescópica
+    cylPart(0.082, 0.095, 0.52, 12, WARD_COLORS.isoPedestal, 0, 0.47, 0)
   );
-  for (const [wx, wz] of [[-0.42, 0.22], [0.42, 0.22], [-0.42, -0.22], [0.42, -0.22]]) {
+
+  // 4 ruedas tocando exactamente el suelo (y=0.05 con radio 0.05) + horquillas unidas a las patas
+  for (const [wx, wz] of [[-wxTip, wzTip], [wxTip, wzTip], [-wxTip, -wzTip], [wxTip, -wzTip]]) {
     parts.push(
-      cylPart(0.048, 0.048, 0.035, 10, WARD_COLORS.wheelDark, wx, 0.055, wz, 0, 0, Math.PI / 2),
-      boxPart(0.045, 0.08, 0.055, WARD_COLORS.isoPedestal, wx, 0.10, wz)
+      cylPart(0.05, 0.05, 0.036, 12, WARD_COLORS.wheelDark, wx, 0.05, wz, 0, 0, Math.PI / 2),
+      boxPart(0.05, 0.085, 0.055, WARD_COLORS.isoPedestal, wx, 0.105, wz)
     );
   }
 
-  // Dos módulos de cajones flotantes bajo el cuerpo celeste
-  // Bloque izquierdo (gabinete alto)
+  // Pedales de elevación ANCLADOS con brazos metálicos sólidos al bloque central (cero flotación)
+  for (const px of [-0.072, 0.072]) {
+    parts.push(
+      boxPart(0.028, 0.026, 0.16, WARD_COLORS.metalDark, px, 0.13, 0.12),
+      boxPart(0.095, 0.026, 0.11, WARD_COLORS.metalSoft, px, 0.118, 0.21, 0.16, 0, 0)
+    );
+  }
+
+  // 2. Dos módulos de cajones con columnas de anclaje sólidas al chasis celeste
+  // Bloque izquierdo (gabinete alto) + soporte
   parts.push(
-    boxPart(0.32, 0.30, 0.30, WARD_COLORS.isoDrawer, -0.28, 0.50, 0.04),
-    boxPart(0.33, 0.025, 0.31, WARD_COLORS.isoPedestal, -0.28, 0.66, 0.04)
+    cylPart(0.032, 0.032, 0.16, 8, WARD_COLORS.metalSoft, -0.28, 0.66, 0.04),
+    boxPart(0.32, 0.29, 0.30, WARD_COLORS.isoDrawer, -0.28, 0.48, 0.04),
+    boxPart(0.33, 0.025, 0.31, WARD_COLORS.isoPedestal, -0.28, 0.635, 0.04)
   );
-  // Bloque derecho (dos cajones apilados giratorios)
+  // Bloque derecho (dos cajones apilados) + columna soporte vertical
   parts.push(
-    boxPart(0.34, 0.14, 0.32, WARD_COLORS.isoDrawer, 0.18, 0.43, 0.14),
-    boxPart(0.34, 0.14, 0.32, WARD_COLORS.isoDrawer, 0.18, 0.58, 0.14),
-    boxPart(0.14, 0.02, 0.02, WARD_COLORS.metalDark, 0.18, 0.47, 0.305),
-    boxPart(0.14, 0.02, 0.02, WARD_COLORS.metalDark, 0.18, 0.62, 0.305)
+    cylPart(0.034, 0.034, 0.16, 8, WARD_COLORS.metalSoft, 0.18, 0.66, 0.12),
+    boxPart(0.34, 0.135, 0.32, WARD_COLORS.isoDrawer, 0.18, 0.41, 0.12),
+    boxPart(0.34, 0.135, 0.32, WARD_COLORS.isoDrawer, 0.18, 0.56, 0.12),
+    boxPart(0.14, 0.02, 0.02, WARD_COLORS.metalDark, 0.18, 0.45, 0.285),
+    boxPart(0.14, 0.02, 0.02, WARD_COLORS.metalDark, 0.18, 0.60, 0.285)
   );
 
-  // Cuerpo principal celeste acero (Isolette 8000)
+  // 3. Cuerpo principal celeste acero (Isolette 8000)
   parts.push(
     boxPart(1.04, 0.18, 0.64, WARD_COLORS.isoBlue, 0, 0.78, 0),
-    boxPart(0.96, 0.07, 0.56, WARD_COLORS.isoBlue, 0, 0.67, 0),
+    boxPart(0.96, 0.06, 0.56, WARD_COLORS.isoBlue, 0, 0.67, 0),
     // Pantalla frontal empotrada + humidificador a la izquierda
     boxPart(0.22, 0.12, 0.03, WARD_COLORS.isoPedestal, -0.10, 0.78, 0.32),
     boxPart(0.16, 0.09, 0.035, 0x263844, -0.10, 0.78, 0.325),
     boxPart(0.08, 0.12, 0.04, WARD_COLORS.wheelDark, -0.32, 0.77, 0.32),
-    // Perilla lateral derecha de inclinación + barra cromada
-    cylPart(0.045, 0.045, 0.05, 12, WARD_COLORS.isoDrawer, 0.30, 0.77, 0.33, Math.PI / 2),
-    boxPart(0.04, 0.03, 0.36, WARD_COLORS.metalSoft, 0.54, 0.78, 0.02),
-    // Colchón y nido de contención
-    boxPart(0.88, 0.06, 0.50, WARD_COLORS.sheetClean, 0, 0.89, 0),
-    boxPart(0.56, 0.07, 0.34, WARD_COLORS.incNest, 0, 0.925, 0)
+    // Perilla lateral derecha de inclinación + riel cromado lateral
+    cylPart(0.044, 0.044, 0.045, 12, WARD_COLORS.isoDrawer, 0.30, 0.77, 0.33, Math.PI / 2),
+    boxPart(0.035, 0.028, 0.38, WARD_COLORS.metalSoft, 0.54, 0.78, 0.02),
+    // Colchón y nido de contención acolchado
+    boxPart(0.88, 0.055, 0.50, WARD_COLORS.sheetClean, 0, 0.895, 0)
+  );
+  addBabyNestParts(parts, 0, 0.92, 0);
+
+  // 4. Poste derecho con bandeja superior giratoria (con soporte inferior conectado al chasis)
+  parts.push(
+    cylPart(0.018, 0.018, 0.96, 10, WARD_COLORS.metalSoft, 0.57, 1.24, 0.04),
+    boxPart(0.12, 0.04, 0.045, WARD_COLORS.metalDark, 0.52, 0.78, 0.04),
+    cylPart(0.05, 0.03, 0.04, 10, WARD_COLORS.isoDrawer, 0.57, 1.69, 0.04),
+    boxPart(0.36, 0.035, 0.30, WARD_COLORS.isoPedestal, 0.57, 1.725, 0.04)
   );
 
-  // Poste derecho con bandeja superior giratoria
+  // 5. Poste porta-suero trasero izquierdo con abrazadera sólida al chasis celeste
   parts.push(
-    cylPart(0.018, 0.018, 0.94, 10, WARD_COLORS.metalSoft, 0.56, 1.24, 0.04),
-    boxPart(0.14, 0.03, 0.03, WARD_COLORS.metalSoft, 0.50, 0.78, 0.04),
-    boxPart(0.36, 0.04, 0.30, WARD_COLORS.isoPedestal, 0.56, 1.72, 0.04)
+    boxPart(0.06, 0.045, 0.10, WARD_COLORS.metalDark, -0.44, 0.78, -0.32),
+    cylPart(0.014, 0.014, 0.98, 8, WARD_COLORS.metalSoft, -0.44, 1.26, -0.36),
+    boxPart(0.22, 0.018, 0.018, WARD_COLORS.metalSoft, -0.44, 1.75, -0.36)
   );
 
-  // Poste porta-suero (IV pole) trasero izquierdo
+  // 6. Portillas cel-shaded (aros blancos más finos + pestillos laterales + bisagras frontales)
+  for (const px of [-0.22, 0.22]) {
+    parts.push(
+      torusPart(0.078, 0.013, 8, 18, WARD_COLORS.isoPedestal, px, 1.07, 0.285),
+      boxPart(0.032, 0.022, 0.024, WARD_COLORS.metalSoft, px + 0.082, 1.07, 0.288)
+    );
+  }
+  // Portilla ovalada lateral derecha
   parts.push(
-    cylPart(0.014, 0.014, 0.92, 8, WARD_COLORS.metalSoft, -0.44, 1.28, -0.34),
-    boxPart(0.22, 0.018, 0.018, WARD_COLORS.metalSoft, -0.44, 1.73, -0.34)
+    torusPart(0.082, 0.013, 8, 18, WARD_COLORS.isoPedestal, 0.485, 1.07, 0, 0, Math.PI / 2, 1.22, 0.90),
+    boxPart(0.024, 0.022, 0.032, WARD_COLORS.metalSoft, 0.488, 1.07, 0.095)
   );
 
   group.add(buildCelMesh(parts, celMat, { seed: seedBase + 1 }));
 
-  // Cúpula acrílica achaflanada (cuerpo + techo biselado superior)
-  const hoodLower = new THREE.BoxGeometry(0.96, 0.36, 0.56);
-  const hoodLowerMesh = new THREE.Mesh(hoodLower, acrylicMat);
-  hoodLowerMesh.position.set(0, 1.06, 0);
-  hoodLowerMesh.add(createSketchLines(hoodLower, { seed: seedBase + 2, opacity: 0.44, color: 0x567d94 }));
-  group.add(hoodLowerMesh);
-
-  const hoodTop = new THREE.BoxGeometry(0.84, 0.12, 0.42);
-  const hoodTopMesh = new THREE.Mesh(hoodTop, acrylicMat);
-  hoodTopMesh.position.set(0, 1.30, 0);
-  hoodTopMesh.add(createSketchLines(hoodTop, { seed: seedBase + 3, opacity: 0.42, color: 0x567d94 }));
-  group.add(hoodTopMesh);
-
-  // 2 portillas redondas frontales con aros blancos + 1 portilla ovalada lateral derecha
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xf4f6f7 });
-  for (const px of [-0.21, 0.21]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.018, 8, 18), ringMat);
-    ring.position.set(px, 1.07, 0.285);
-    group.add(ring);
-  }
-  const sideRing = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.016, 8, 18), ringMat);
-  sideRing.rotation.y = Math.PI / 2;
-  sideRing.scale.set(1.25, 0.92, 1);
-  sideRing.position.set(0.485, 1.08, 0);
-  group.add(sideRing);
+  // 7. Cúpula acrílica continua de 1 sola pieza con techo achaflanado (sin corte horizontal!)
+  const dome = createAcrylicDome(0.96, 0.46, 0.56, { curved: false, seed: seedBase + 2, edgeColor: 0x4b748f });
+  dome.position.set(0, 0.87, 0);
+  group.add(dome);
 }
 
 /**
  * Construye el modelo 3D cel-shaded de la incubadora Dräger Caleo
- * basado en fotografía de referencia (cuenco azul cobalto curvo, columna izquierda con fuelle,
- * cajón inferior ancho, JumboPorts cuadrados redondeados y pantalla lateral independiente).
+ * (cuenco azul cobalto curvo, columna izquierda con fuelle, pedales anclados,
+ * cúpula acrílica curva continua, JumboPorts y pantalla lateral conectada con brazo articulado).
  */
-function buildCaleo(group, celMat, acrylicMat, seedBase) {
+function buildCaleo(group, celMat, seedBase) {
   const parts = [];
 
-  // Base en H blanca + 4 ruedas + pedales centrales
+  // 1. Base en H blanca + 4 ruedas tocando exactamente y=0
   parts.push(
-    boxPart(0.96, 0.06, 0.20, WARD_COLORS.caleoWhite, 0, 0.14, 0),
-    boxPart(0.16, 0.06, 0.62, WARD_COLORS.caleoWhite, -0.42, 0.14, 0),
-    boxPart(0.16, 0.06, 0.62, WARD_COLORS.caleoWhite, 0.42, 0.14, 0),
-    // Pedales centrales
-    boxPart(0.11, 0.03, 0.10, WARD_COLORS.metalSoft, -0.06, 0.11, 0.14, 0.16, 0, 0),
-    boxPart(0.11, 0.03, 0.10, WARD_COLORS.metalSoft, 0.06, 0.11, 0.14, 0.16, 0, 0)
+    boxPart(0.96, 0.06, 0.20, WARD_COLORS.caleoWhite, 0, 0.145, 0),
+    boxPart(0.15, 0.06, 0.62, WARD_COLORS.caleoWhite, -0.42, 0.145, 0),
+    boxPart(0.15, 0.06, 0.62, WARD_COLORS.caleoWhite, 0.42, 0.145, 0)
   );
   for (const [wx, wz] of [[-0.42, 0.26], [0.42, 0.26], [-0.42, -0.26], [0.42, -0.26]]) {
     parts.push(
-      cylPart(0.048, 0.048, 0.038, 10, WARD_COLORS.wheelDark, wx, 0.055, wz, 0, 0, Math.PI / 2),
-      boxPart(0.05, 0.08, 0.055, WARD_COLORS.caleoWhite, wx, 0.10, wz)
+      cylPart(0.05, 0.05, 0.038, 12, WARD_COLORS.wheelDark, wx, 0.05, wz, 0, 0, Math.PI / 2),
+      boxPart(0.052, 0.085, 0.055, WARD_COLORS.caleoWhite, wx, 0.105, wz)
     );
   }
 
-  // Columna elevadora asimétrica izquierda + fuelle negro + barras cromadas
+  // Pedales centrales ANCLADOS al travesaño central de la base en H (cero flotación)
+  for (const px of [-0.065, 0.065]) {
+    parts.push(
+      boxPart(0.026, 0.024, 0.12, WARD_COLORS.metalDark, px, 0.13, 0.11),
+      boxPart(0.10, 0.026, 0.10, WARD_COLORS.metalSoft, px, 0.118, 0.18, 0.16, 0, 0)
+    );
+  }
+
+  // 2. Columna elevadora asimétrica izquierda + fuelle negro + barras cromadas
   parts.push(
-    cylPart(0.085, 0.095, 0.16, 12, WARD_COLORS.caleoBellows, -0.34, 0.25, 0),
-    boxPart(0.22, 0.46, 0.34, WARD_COLORS.caleoWhite, -0.44, 0.56, 0),
-    cylPart(0.018, 0.018, 0.86, 10, WARD_COLORS.metalSoft, -0.52, 0.58, 0.12),
-    cylPart(0.018, 0.018, 0.86, 10, WARD_COLORS.metalSoft, -0.52, 0.58, -0.12),
+    cylPart(0.082, 0.092, 0.18, 12, WARD_COLORS.caleoBellows, -0.35, 0.26, 0),
+    boxPart(0.24, 0.48, 0.34, WARD_COLORS.caleoWhite, -0.44, 0.56, 0),
+    cylPart(0.018, 0.018, 0.92, 10, WARD_COLORS.metalSoft, -0.52, 0.60, 0.12),
+    cylPart(0.018, 0.018, 0.92, 10, WARD_COLORS.metalSoft, -0.52, 0.60, -0.12),
+    // Abrazaderas que unen las barras a la columna
+    boxPart(0.12, 0.04, 0.28, WARD_COLORS.caleoWhite, -0.48, 0.24, 0),
+    boxPart(0.12, 0.04, 0.28, WARD_COLORS.caleoWhite, -0.48, 0.78, 0),
     // Brazo soporte blanco bajo el cuenco azul
-    boxPart(0.68, 0.10, 0.42, WARD_COLORS.caleoWhite, 0.04, 0.52, 0)
+    boxPart(0.70, 0.11, 0.42, WARD_COLORS.caleoWhite, 0.04, 0.52, 0)
   );
 
-  // Cajón inferior ancho único bajo el cuenco
+  // 3. Cajón inferior ancho único anclado bajo el brazo soporte
   parts.push(
     boxPart(0.66, 0.18, 0.44, WARD_COLORS.isoDrawer, 0.08, 0.38, 0),
     boxPart(0.14, 0.025, 0.03, WARD_COLORS.metalDark, 0.08, 0.42, 0.23)
   );
 
-  // Cuenco / cuna azul cobalto característico de Dräger Caleo
+  // 4. Cuenco / cuna azul cobalto característico de Dräger Caleo
   parts.push(
-    // Parte baja curva del cuenco (escalonado limpio estilo gouache)
     boxPart(0.66, 0.14, 0.44, WARD_COLORS.caleoBlue, 0.04, 0.62, 0),
     boxPart(0.86, 0.14, 0.54, WARD_COLORS.caleoBlue, 0.04, 0.72, 0),
     boxPart(0.98, 0.12, 0.60, WARD_COLORS.caleoBlue, 0.04, 0.82, 0),
-    // Borde superior azul más intenso + manillas de esquina
     boxPart(1.04, 0.05, 0.64, WARD_COLORS.caleoBlueDark, 0.04, 0.89, 0),
-    // Colchón y nido de contención
-    boxPart(0.86, 0.06, 0.48, WARD_COLORS.sheetClean, 0.04, 0.91, 0),
-    boxPart(0.54, 0.07, 0.34, WARD_COLORS.incNest, 0.04, 0.945, 0)
+    boxPart(0.86, 0.055, 0.48, WARD_COLORS.sheetClean, 0.04, 0.915, 0)
+  );
+  addBabyNestParts(parts, 0.04, 0.94, 0);
+
+  // 5. Pantalla de control lateral independiente CONECTADA con brazo articulado al poste izquierdo
+  parts.push(
+    boxPart(0.18, 0.035, 0.035, WARD_COLORS.metalDark, -0.59, 1.00, 0.12),
+    boxPart(0.24, 0.22, 0.06, WARD_COLORS.caleoWhite, -0.69, 1.00, 0.12),
+    boxPart(0.13, 0.12, 0.065, 0x204266, -0.72, 1.01, 0.125),
+    cylPart(0.025, 0.025, 0.03, 10, WARD_COLORS.metalSoft, -0.61, 0.95, 0.16, Math.PI / 2),
+    // Poste trasero anclado a la columna + soporte a la bandeja crema
+    boxPart(0.14, 0.04, 0.06, WARD_COLORS.metalDark, -0.38, 0.78, -0.30),
+    cylPart(0.018, 0.018, 0.92, 10, WARD_COLORS.metalSoft, -0.32, 1.24, -0.34),
+    boxPart(0.18, 0.03, 0.06, WARD_COLORS.metalDark, -0.39, 1.44, -0.30),
+    boxPart(0.32, 0.035, 0.24, WARD_COLORS.wallTrim, -0.46, 1.47, -0.26)
   );
 
-  // Pantalla de control lateral independiente a la izquierda (sello distintivo de Caleo)
-  parts.push(
-    boxPart(0.24, 0.22, 0.06, WARD_COLORS.caleoWhite, -0.68, 1.00, 0.12),
-    boxPart(0.13, 0.12, 0.065, 0x204266, -0.71, 1.01, 0.125),
-    cylPart(0.025, 0.025, 0.03, 10, WARD_COLORS.metalSoft, -0.60, 0.95, 0.16, Math.PI / 2),
-    // Poste trasero con bandeja superior crema
-    cylPart(0.018, 0.018, 0.88, 10, WARD_COLORS.metalSoft, -0.32, 1.28, -0.34),
-    boxPart(0.32, 0.035, 0.24, WARD_COLORS.wallTrim, -0.46, 1.46, -0.26)
-  );
+  // 6. Marcos cel-shaded de los JumboPorts frontales
+  for (const fx of [-0.36, 0.04, 0.44]) {
+    parts.push(boxPart(0.038, 0.28, 0.024, WARD_COLORS.caleoWhite, fx, 1.06, 0.282));
+  }
+  for (const jx of [-0.16, 0.24]) {
+    parts.push(boxPart(0.30, 0.024, 0.024, WARD_COLORS.caleoWhite, jx, 1.18, 0.282));
+  }
 
   group.add(buildCelMesh(parts, celMat, { seed: seedBase + 1 }));
 
-  // Cúpula acrílica redondeada con pilares blancos y JumboPorts (puertas cuadradas)
-  const hoodGeo = new THREE.BoxGeometry(0.92, 0.42, 0.56);
-  const hood = new THREE.Mesh(hoodGeo, acrylicMat);
-  hood.position.set(0.04, 1.12, 0);
-  hood.add(createSketchLines(hoodGeo, { seed: seedBase + 2, opacity: 0.44, color: 0x456e94 }));
-  group.add(hood);
-
-  // Pilares blancos característicos de las puertas JumboPort
-  const frameMat = new THREE.MeshBasicMaterial({ color: 0xf4f7f8 });
-  for (const fx of [-0.36, 0.04, 0.44]) {
-    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.30, 0.025), frameMat);
-    pillar.position.set(fx, 1.08, 0.285);
-    group.add(pillar);
-  }
-  // Marcos superiores de los dos JumboPorts frontales
-  for (const jx of [-0.16, 0.24]) {
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.025, 0.025), frameMat);
-    topBar.position.set(jx, 1.18, 0.285);
-    group.add(topBar);
-  }
+  // 7. Cúpula acrílica curva continua de 1 sola pieza estilo Dräger Caleo
+  const dome = createAcrylicDome(0.92, 0.44, 0.56, { curved: true, seed: seedBase + 2, edgeColor: 0x3b638a });
+  dome.position.set(0.04, 0.91, 0);
+  group.add(dome);
 }
 
 /**
@@ -386,52 +483,56 @@ function buildCaleo(group, celMat, acrylicMat, seedBase) {
  */
 export function createPatientCupo(config, celMat, seedBase) {
   const group = new THREE.Group();
-  const acrylicMat = new THREE.MeshBasicMaterial({
-    color: 0xdaf0ff,
-    transparent: true,
-    opacity: 0.26,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
 
   // 1 y 2. Incubadora específica (Dräger Isolette 8000 / Dräger Caleo) o Cuna acrílica
   if (config.bedType === 'isolette8000') {
-    buildIsolette8000(group, celMat, acrylicMat, seedBase);
+    buildIsolette8000(group, celMat, seedBase);
   } else if (config.bedType === 'caleo') {
-    buildCaleo(group, celMat, acrylicMat, seedBase);
+    buildCaleo(group, celMat, seedBase);
   } else {
     // Cuna acrílica / hospitalaria (Cupo 3 - Lucas)
     const baseParts = [];
     for (const dx of [-0.44, 0.44]) {
       for (const dz of [-0.28, 0.28]) {
-        baseParts.push(cylPart(0.04, 0.04, 0.08, 8, WARD_COLORS.metalDark, dx, 0.04, dz));
-        baseParts.push(cylPart(0.025, 0.025, 0.72, 8, WARD_COLORS.cribWood, dx, 0.42, dz));
+        baseParts.push(cylPart(0.045, 0.045, 0.036, 10, WARD_COLORS.wheelDark, dx, 0.045, dz, 0, 0, Math.PI / 2));
+        baseParts.push(cylPart(0.024, 0.024, 0.72, 8, WARD_COLORS.cribWood, dx, 0.42, dz));
       }
     }
-    baseParts.push(boxPart(0.94, 0.08, 0.60, WARD_COLORS.cribWood, 0, 0.78, 0));
-    baseParts.push(boxPart(0.88, 0.08, 0.52, WARD_COLORS.sheetClean, 0, 0.86, 0));
-    baseParts.push(boxPart(0.54, 0.07, 0.34, WARD_COLORS.incNest, 0, 0.90, 0));
+    baseParts.push(boxPart(0.94, 0.075, 0.60, WARD_COLORS.cribWood, 0, 0.78, 0));
+    baseParts.push(boxPart(0.88, 0.065, 0.52, WARD_COLORS.sheetClean, 0, 0.85, 0));
+    addBabyNestParts(baseParts, 0, 0.88, 0);
     group.add(buildCelMesh(baseParts, celMat, { seed: seedBase + 1 }));
 
-    const wallGeo = new THREE.BoxGeometry(0.92, 0.28, 0.56);
+    // Paredes acrílicas abiertas arriba (4 caras sin tapa)
+    const acrylicMat = new THREE.MeshBasicMaterial({
+      color: 0xcbe8ff,
+      transparent: true,
+      opacity: 0.30,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const wallGeo = new THREE.BoxGeometry(0.92, 0.26, 0.56);
     const wall = new THREE.Mesh(wallGeo, acrylicMat);
-    wall.position.set(0, 0.96, 0);
-    wall.add(createSketchLines(wallGeo, { seed: seedBase + 2, opacity: 0.45, color: 0x5c8499 }));
+    wall.position.set(0, 0.95, 0);
+    wall.add(createSketchLines(wallGeo, { seed: seedBase + 2, opacity: 0.48, color: 0x567d94 }));
     group.add(wall);
   }
 
   // 3. Bebé estilizado Ghibli (animado al respirar / llorar)
   const babyGroup = new THREE.Group();
-  babyGroup.position.set(0, 0.94, 0);
+  const babyOffsetX = config.bedType === 'caleo' ? 0.04 : 0;
+  const babyBaseY = config.bedType === 'caleo' ? 0.97 : config.bedType === 'isolette8000' ? 0.95 : 0.91;
+  babyGroup.position.set(babyOffsetX, babyBaseY, 0);
+  babyGroup.userData.baseY = babyBaseY;
   const babyParts = [
     // Cuerpo envuelto en mantita
-    spherePart(0.11, 10, 8, config.swaddleColor, 0.05, 0.04, 0, 1.55, 0.72, 0.92),
+    spherePart(0.105, 10, 8, config.swaddleColor, 0.05, 0.045, 0, 1.50, 0.70, 0.90),
     // Cabeza
-    spherePart(0.082, 10, 8, WARD_COLORS.skinWarm, -0.14, 0.06, 0, 1.0, 0.95, 0.96),
+    spherePart(0.078, 10, 8, WARD_COLORS.skinWarm, -0.135, 0.062, 0, 1.0, 0.95, 0.96),
     // Gorrito suave
-    spherePart(0.084, 10, 8, config.swaddleColor, -0.165, 0.068, 0, 0.85, 0.92, 0.95),
+    spherePart(0.080, 10, 8, config.swaddleColor, -0.16, 0.070, 0, 0.85, 0.92, 0.95),
   ];
-  const babyMesh = buildCelMesh(babyParts, celMat, { seed: seedBase + 3, sketchOpacity: 0.24 });
+  const babyMesh = buildCelMesh(babyParts, celMat, { seed: seedBase + 3, sketchOpacity: 0.22 });
   babyGroup.add(babyMesh);
 
   // Indicador visual de mancha de vómito en sábana (oculto por defecto)
@@ -440,7 +541,7 @@ export function createPatientCupo(config, celMat, seedBase) {
     new THREE.MeshBasicMaterial({ color: WARD_COLORS.sheetStain, side: THREE.DoubleSide })
   );
   vomitMesh.rotation.x = -Math.PI / 2;
-  vomitMesh.position.set(-0.22, 0.915, 0.08);
+  vomitMesh.position.set(babyOffsetX - 0.20, babyBaseY - 0.015, 0.08);
   vomitMesh.visible = false;
   group.add(vomitMesh);
 
@@ -456,18 +557,40 @@ export function createPatientCupo(config, celMat, seedBase) {
     cylPart(0.032, 0.032, 0.06, 10, WARD_COLORS.vacuumPort, 0.18, 1.50, -0.90, Math.PI / 2),
   ];
 
-  // Bolsa de reanimación (Ambu) colgada a la derecha del panel
+  // Bolsa de reanimación (Ambu) colgada con soporte real al panel mural
   panelParts.push(
-    cylPart(0.065, 0.05, 0.20, 10, WARD_COLORS.ambuGreen, 0.56, 1.44, -0.84, 0, 0, 0.15),
-    cylPart(0.025, 0.055, 0.08, 10, WARD_COLORS.ambuMask, 0.53, 1.56, -0.84, 0, 0, 0.15)
+    boxPart(0.04, 0.04, 0.11, WARD_COLORS.metalDark, 0.56, 1.55, -0.89),
+    spherePart(0.072, 10, 8, WARD_COLORS.ambuGreen, 0.56, 1.44, -0.84, 0.85, 1.45, 0.85),
+    cylPart(0.024, 0.052, 0.075, 10, WARD_COLORS.ambuMask, 0.56, 1.56, -0.84),
+    cylPart(0.014, 0.014, 0.16, 8, WARD_COLORS.oxygenPort, 0.56, 1.29, -0.84)
   );
 
-  // Bomba de gastroclisis (si el bebé usa gastro)
+  // Bomba de gastroclisis con pedestal rodante de 5 patas real (si el bebé usa gastro)
   if (config.feedType === 'gastro') {
+    const gx = -0.78;
+    const gz = -0.30;
+    // Base rodante de 5 patas tocando y=0
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const lx = gx + Math.cos(a) * 0.12;
+      const lz = gz + Math.sin(a) * 0.12;
+      const wx = gx + Math.cos(a) * 0.22;
+      const wz = gz + Math.sin(a) * 0.22;
+      panelParts.push(
+        boxPart(0.24, 0.028, 0.032, WARD_COLORS.metalSoft, lx, 0.08, lz, 0, -a, 0),
+        cylPart(0.028, 0.028, 0.024, 8, WARD_COLORS.wheelDark, wx, 0.03, wz, 0, 0, Math.PI / 2),
+        boxPart(0.024, 0.045, 0.024, WARD_COLORS.metalDark, wx, 0.055, wz)
+      );
+    }
     panelParts.push(
-      cylPart(0.018, 0.018, 1.85, 8, WARD_COLORS.metalSoft, -0.72, 0.92, -0.35),
-      boxPart(0.22, 0.16, 0.14, WARD_COLORS.cabinetAccent, -0.72, 1.38, -0.35),
-      cylPart(0.04, 0.04, 0.18, 8, WARD_COLORS.milkColor, -0.72, 1.68, -0.35)
+      cylPart(0.035, 0.04, 0.08, 10, WARD_COLORS.metalDark, gx, 0.10, gz),
+      cylPart(0.016, 0.018, 1.72, 8, WARD_COLORS.metalSoft, gx, 0.96, gz),
+      boxPart(0.20, 0.016, 0.016, WARD_COLORS.metalSoft, gx, 1.81, gz),
+      // Bomba de infusión con pantalla
+      boxPart(0.22, 0.16, 0.13, WARD_COLORS.cabinetAccent, gx, 1.38, gz + 0.03),
+      boxPart(0.14, 0.08, 0.02, 0x223642, gx, 1.39, gz + 0.095),
+      // Jeringa / frasco de leche colgando
+      cylPart(0.036, 0.036, 0.16, 8, WARD_COLORS.milkColor, gx + 0.07, 1.69, gz)
     );
   }
 
@@ -578,8 +701,12 @@ export function createNursingStation(celMat) {
   const colParts = [
     boxPart(0.38, 0.72, 0.24, WARD_COLORS.cabinetAccent, -1.5, 0.36, -0.82),
     boxPart(0.42, 0.56, 0.26, WARD_COLORS.wallLower, -1.5, 1.00, -0.82),
-    spherePart(0.14, 10, 8, WARD_COLORS.skinWarm, -1.5, 1.44, -0.82),
-    spherePart(0.148, 10, 8, WARD_COLORS.hairSoft, -1.5, 1.48, -0.85),
+    // Brazos y cuello
+    boxPart(0.11, 0.44, 0.12, WARD_COLORS.wallLower, -1.76, 0.98, -0.82),
+    boxPart(0.11, 0.44, 0.12, WARD_COLORS.wallLower, -1.24, 0.98, -0.82),
+    cylPart(0.055, 0.06, 0.10, 8, WARD_COLORS.skinWarm, -1.5, 1.31, -0.82),
+    spherePart(0.135, 10, 8, WARD_COLORS.skinWarm, -1.5, 1.44, -0.82),
+    spherePart(0.145, 10, 8, WARD_COLORS.hairSoft, -1.5, 1.48, -0.85),
   ];
   colleagueGroup.add(buildCelMesh(colParts, celMat, { seed: 41 }));
   group.add(colleagueGroup);
@@ -615,8 +742,8 @@ export function createClinicalCounters(celMat) {
     cylPart(0.045, 0.045, 0.14, 10, WARD_COLORS.medBottle, -0.10, 1.05, -1.42),
     cylPart(0.055, 0.055, 0.18, 10, WARD_COLORS.waterBottle, 0.06, 1.07, -1.52),
     cylPart(0.055, 0.055, 0.18, 10, WARD_COLORS.waterBottle, 0.06, 1.07, -1.32),
-    // Gabinete aéreo
-    boxPart(0.42, 0.72, 1.9, WARD_COLORS.cabinetWhite, 0.26, 2.05, -1.4),
+    // Gabinete aéreo pegado a la pared Este
+    boxPart(0.42, 0.72, 1.9, WARD_COLORS.cabinetWhite, 0.31, 2.05, -1.4),
   ];
   group.add(buildCelMesh(medParts, celMat, { seed: 50 }));
 
@@ -637,11 +764,11 @@ export function createClinicalCounters(celMat) {
   const sinkParts = [
     boxPart(0.95, 0.88, 1.45, WARD_COLORS.cabinetWhite, 0, 0.44, 3.2),
     boxPart(1.00, 0.08, 1.50, WARD_COLORS.sinkBasin, 0, 0.92, 3.2),
-    // Llave de agua cuello cisne
+    // Llave de agua cuello cisne conectada al lavamanos
     cylPart(0.022, 0.022, 0.28, 8, WARD_COLORS.metalSoft, 0.28, 1.10, 3.2),
     boxPart(0.18, 0.035, 0.035, WARD_COLORS.metalSoft, 0.20, 1.24, 3.2),
-    // Dispensador jabón
-    boxPart(0.10, 0.20, 0.10, WARD_COLORS.ambuGreen, 0.34, 1.38, 2.82),
+    // Dispensador jabón pegado a la pared Este
+    boxPart(0.10, 0.20, 0.10, WARD_COLORS.ambuGreen, 0.47, 1.38, 2.82),
   ];
   group.add(buildCelMesh(sinkParts, celMat, { seed: 52 }));
 
@@ -671,11 +798,15 @@ export function createWestStations(celMat) {
     boxPart(0.85, 0.06, 1.45, WARD_COLORS.cabinetWhite, 0, 0.22, -1.1),
     boxPart(0.85, 0.06, 1.45, WARD_COLORS.cabinetWhite, 0, 0.62, -1.1),
     boxPart(0.85, 0.06, 1.45, WARD_COLORS.cabinetWhite, 0, 1.02, -1.1),
-    // Pilares metálicos
-    cylPart(0.025, 0.025, 1.05, 8, WARD_COLORS.metalSoft, -0.38, 0.56, -1.78),
-    cylPart(0.025, 0.025, 1.05, 8, WARD_COLORS.metalSoft, 0.38, 0.56, -1.78),
-    cylPart(0.025, 0.025, 1.05, 8, WARD_COLORS.metalSoft, -0.38, 0.56, -0.42),
-    cylPart(0.025, 0.025, 1.05, 8, WARD_COLORS.metalSoft, 0.38, 0.56, -0.42),
+    // Pilares metálicos + ruedas tocando y=0
+    cylPart(0.024, 0.024, 0.96, 8, WARD_COLORS.metalSoft, -0.38, 0.56, -1.78),
+    cylPart(0.024, 0.024, 0.96, 8, WARD_COLORS.metalSoft, 0.38, 0.56, -1.78),
+    cylPart(0.024, 0.024, 0.96, 8, WARD_COLORS.metalSoft, -0.38, 0.56, -0.42),
+    cylPart(0.024, 0.024, 0.96, 8, WARD_COLORS.metalSoft, 0.38, 0.56, -0.42),
+    cylPart(0.042, 0.042, 0.032, 10, WARD_COLORS.wheelDark, -0.38, 0.042, -1.78, 0, 0, Math.PI / 2),
+    cylPart(0.042, 0.042, 0.032, 10, WARD_COLORS.wheelDark, 0.38, 0.042, -1.78, 0, 0, Math.PI / 2),
+    cylPart(0.042, 0.042, 0.032, 10, WARD_COLORS.wheelDark, -0.38, 0.042, -0.42, 0, 0, Math.PI / 2),
+    cylPart(0.042, 0.042, 0.032, 10, WARD_COLORS.wheelDark, 0.38, 0.042, -0.42, 0, 0, Math.PI / 2),
     // Pila de sábanas limpias
     boxPart(0.46, 0.14, 0.38, WARD_COLORS.sheetClean, 0, 0.72, -1.45),
     boxPart(0.44, 0.10, 0.36, WARD_COLORS.swaddleBlue, 0, 0.84, -1.45),
