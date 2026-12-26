@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NeoTENS — Simulador de Neonatología (Estilo Summer World)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%232f6f5e'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%23fbf7ec'>👶</text></svg>" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app"></div>
+  <div id="crosshair"></div>
+
+  <!-- HUD Superior Izquierdo: Reloj, Energía, Progreso y Objeto en Mano -->
+  <header id="hud-top-left" class="glass-card hidden">
+    <div class="hud-row">
+      <span id="hud-clock" class="clock-pill">08:00</span>
+      <span id="hud-mode" class="mode-pill">☀ Turno de Día</span>
+      <span id="hud-progress" class="prog-pill">0 / 18</span>
+    </div>
+    <div class="energy-wrap">
+      <span class="energy-label">Energía TENS</span>
+      <div class="energy-bar"><div id="hud-energy-fill" class="energy-fill"></div></div>
+    </div>
+    <div id="hud-carrying" class="carrying-pill hidden"></div>
+  </header>
+
+  <!-- HUD Superior Derecho: Lista de 18 Funciones del Turno -->
+  <aside id="tasks-panel" class="glass-card hidden" aria-label="Lista de tareas del turno">
+    <button id="tasks-toggle" class="tasks-head" type="button" aria-expanded="true">
+      <span>📋 Hoja de Turno (18 funciones)</span>
+      <span id="tasks-caret">▾</span>
+    </button>
+    <div id="tasks-body">
+      <ul id="tasks-list"></ul>
+    </div>
+  </aside>
+
+  <!-- Notificaciones / Toasts clínicos -->
+  <div id="toast-stack" aria-live="polite"></div>
+
+  <!-- Prompt Contextual de Interacción -->
+  <div id="interact-prompt" class="hidden">
+    <button id="btn-interact-now" type="button">
+      <kbd>E</kbd> <span id="interact-text">Interactuar</span>
+    </button>
+  </div>
+
+  <!-- Barra inferior rápida -->
+  <nav id="quick-bar" class="hidden" aria-label="Herramientas visuales y controles">
+    <button id="btn-joy-side" class="icon-btn" title="Cambiar lado del joystick móvil (Mano derecha / izquierda)">🕹 Der</button>
+    <button id="btn-paper" class="icon-btn" title="Filtro papel acuarela (P)">🎨 Papel</button>
+    <button id="btn-light" class="icon-btn" title="Alternar luz Día / Noche (L)">☀/🌙 Luz</button>
+    <button id="btn-mute" class="icon-btn" title="Silenciar audio (M)">🔊 Audio</button>
+    <button id="btn-lock" class="icon-btn" title="Cámara libre con ratón">🎯 Mira</button>
+  </nav>
+
+  <!-- Joystick táctil ergonómico (Mano derecha por defecto, 1 pulgar camina + gira) -->
+  <div id="mobile-joy-pad" class="side-right hidden" aria-label="Joystick de movimiento táctil">
+    <span class="joy-dir joy-up">▲</span>
+    <span class="joy-dir joy-down">▼</span>
+    <span class="joy-dir joy-left">↺</span>
+    <span class="joy-dir joy-right">↻</span>
+    <div id="touch-knob"></div>
+  </div>
+
+  <!-- Pantalla de Inicio / Selección de Turno -->
+  <div id="start-overlay" class="modal-backdrop">
+    <div class="modal-card start-card">
+      <div class="badge-ghibli">Unidad de Neonatología · Estilo Summer World</div>
+      <h1>Simulador TENS de Neonatología</h1>
+      <p class="lead">
+        Recorre en primera persona una unidad cerrada de Neonatología con estética <em>cel-shaded gouache</em>.
+        Cumple las <strong>18 funciones reales del turno</strong> cuidando a Mateo, Sofía, Lucas y Emilia.
+      </p>
+
+      <div class="mode-selector">
+        <button id="pick-day" class="mode-option selected" type="button">
+          <div class="mode-icon">☀️</div>
+          <div class="mode-info">
+            <strong>Turno de Día (08:00)</strong>
+            <span>Atenciones 09:00 y 12:00, meds 10:00, desayuno, visita de padres e indicaciones del día.</span>
+          </div>
+        </button>
+        <button id="pick-night" class="mode-option" type="button">
+          <div class="mode-icon">🌙</div>
+          <div class="mode-info">
+            <strong>Turno de Noche (20:00)</strong>
+            <span>Guardia nocturna bajo cielo de luna, atenciones 21:00 y 00:00, meds 22:00 y colación.</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="controls-strip">
+        <span><kbd>W A S D</kbd> Caminar</span>
+        <span><kbd>Arrastrar</kbd> Mirar</span>
+        <span><kbd>E</kbd> o <kbd>Clic</kbd> Interactuar</span>
+        <span><kbd>P</kbd> Papel acuarela</span>
+      </div>
+
+      <button id="btn-start-shift" class="primary-btn" type="button">Comenzar Turno</button>
+    </div>
+  </div>
+
+  <!-- Modal de Acción Clínica Interactiva -->
+  <div id="action-overlay" class="modal-backdrop hidden">
+    <div class="modal-card action-card" role="dialog" aria-modal="true">
+      <div class="action-head">
+        <div>
+          <div id="action-subtitle" class="action-sub"></div>
+          <h2 id="action-title"></h2>
+        </div>
+        <button id="btn-action-close" class="close-x" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <p id="action-desc" class="action-desc"></p>
+      <div id="action-checklist" class="action-checklist"></div>
+      <div class="action-footer">
+        <button id="btn-action-cancel" class="secondary-btn" type="button">Volver a la sala</button>
+        <button id="btn-action-confirm" class="primary-btn" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Resumen Final del Turno -->
+  <div id="summary-overlay" class="modal-backdrop hidden">
+    <div class="modal-card summary-card">
+      <div class="badge-ghibli">¡Excelente trabajo, TENS!</div>
+      <h2>Bloque de Turno Completado</h2>
+      <p id="summary-text" class="lead"></p>
+      <div class="summary-stats" id="summary-stats"></div>
+      <div class="action-footer" style="justify-content:center; margin-top: 18px;">
+        <button id="btn-replay-day" class="primary-btn" type="button">Jugar Turno de Día</button>
+        <button id="btn-replay-night" class="secondary-btn" type="button">Probar Turno de Noche</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
